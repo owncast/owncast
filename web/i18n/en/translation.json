@@ -434,6 +434,7 @@
 			"convertingEmoji": "Converting emoji...",
 			"deletingEmoji": "Deleting emoji...",
 			"emojiDeleted": "Emoji deleted",
+			"emojiFileTypeNotSupported": "File type is not supported:",
 			"emojiUploadedSuccessfully": "Emoji uploaded successfully!",
 			"fileSizeTooBig": "File size is too big: {{size}}",
 			"fileTypeNotSupported": "File type is not supported: {{type}}",

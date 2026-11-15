@@ -104,7 +104,8 @@ const Emoji = () => {
       // eslint-disable-next-line consistent-return
       const emojiData = await new Promise<CustomEmoji>((res, rej) => {
         if (!ACCEPTED_IMAGE_TYPES.includes(uploadFile.type)) {
-          const msg = `File type is not supported: ${uploadFile.type}`;
+          // The type goes after the text: through t() its "/" would be shown HTML-escaped.
+          const msg = `${t(Localization.Admin.StatusMessages.emojiFileTypeNotSupported)} ${uploadFile.type}`;
           // eslint-disable-next-line no-promise-executor-return
           return rej(msg);
         }

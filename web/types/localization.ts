@@ -517,6 +517,7 @@ export const Localization = {
       convertingEmoji: 'Admin.StatusMessages.convertingEmoji',
       uploadingEmoji: 'Admin.StatusMessages.uploadingEmoji',
       emojiUploadedSuccessfully: 'Admin.StatusMessages.emojiUploadedSuccessfully',
+      emojiFileTypeNotSupported: 'Admin.StatusMessages.emojiFileTypeNotSupported',
       thereWasAnError: 'Admin.StatusMessages.thereWasAnError',
       fileSizeTooBig: 'Admin.StatusMessages.fileSizeTooBig',
       fileTypeNotSupported: 'Admin.StatusMessages.fileTypeNotSupported',
