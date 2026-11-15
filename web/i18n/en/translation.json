@@ -44,6 +44,15 @@
 			"optionSoundOnlyLabel": "Only if sound is available",
 			"title": "Autoplay"
 		},
+		"BanUserButton": {
+			"ban": "ban",
+			"confirmBan": "Are you sure you want to ban {{name}} and remove their messages?",
+			"confirmBanTitle": "Confirm ban",
+			"confirmUnban": "Are you sure you want to unban {{name}}?",
+			"confirmUnbanTitle": "Confirm unban",
+			"okBan": "Absolutely",
+			"unban": "unban"
+		},
 		"EditFavicon": {
 			"label": "Favicon",
 			"resetButton": "Reset",
@@ -186,6 +195,15 @@
 			"message": "Message",
 			"timestamp": "Timestamp",
 			"warning": "Warning"
+		},
+		"ModeratorUserButton": {
+			"add": "add moderator",
+			"confirmAdd": "Are you sure you want to add moderator {{name}}?",
+			"confirmAddTitle": "Confirm add moderator",
+			"confirmRemove": "Are you sure you want to remove moderator {{name}}?",
+			"confirmRemoveTitle": "Confirm remove moderator",
+			"okRemove": "Yup!",
+			"remove": "remove moderator"
 		},
 		"NewsFeed": {
 			"link": "Link",
@@ -399,6 +417,38 @@
 			"uploadingEmoji": "Uploading emoji...",
 			"variantsUpdated": "Variants updated",
 			"videoCodecUpdated": "Video codec updated."
+		},
+		"UserActions": {
+			"actions": "Actions",
+			"addModerator": "Add moderator",
+			"banUser": "Ban user",
+			"confirmAddModerator": "Make {{name}} a moderator?",
+			"confirmBan": "Ban {{name}} and remove their messages?",
+			"confirmDelete": "Permanently delete {{name}} and all of their data? This cannot be undone.",
+			"confirmRemoveModerator": "Remove moderator access from {{name}}?",
+			"confirmUnban": "Unban {{name}}?",
+			"deleteUser": "Delete user",
+			"okAdd": "Add",
+			"okBan": "Ban",
+			"okDelete": "Delete",
+			"okRemove": "Remove",
+			"okUnban": "Unban",
+			"removeModerator": "Remove moderator",
+			"unbanUser": "Unban user"
+		},
+		"UserDetailsModal": {
+			"activeFor": "Active for:",
+			"alsoSeenAs": "This user is also seen as:",
+			"banThisUser": "Ban this user",
+			"bannedOn": "This user was banned on {{date}}.",
+			"changedAgo": "(Changed {{duration}} ago)",
+			"close": "Close",
+			"connectedToChat": "This user is currently connected to Chat.",
+			"createdAt": "User created at {{date}}.",
+			"messagesSent": "Messages sent:",
+			"title": "User details: {{name}}",
+			"unbanThisUser": "Unban this user",
+			"userAgent": "User Agent:"
 		},
 		"Users": {
 			"pageDescription": "Everyone known to your server: chat viewers, authenticated and plugin-created users, and API integrations. Change moderator access, ban, or permanently remove users.",

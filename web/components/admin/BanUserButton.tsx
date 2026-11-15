@@ -1,8 +1,11 @@
 import { Modal, Button } from 'antd';
 import { FC } from 'react';
 import dynamic from 'next/dynamic';
+import { useTranslation } from 'next-export-i18n';
 import { USER_ENABLED_TOGGLE, fetchData } from '../../utils/apis';
 import { User } from '../../types/chat';
+import { Localization } from '../../types/localization';
+import { translateWithNode } from '../../utils/translateWithNode';
 
 // Lazy loaded components
 
@@ -31,6 +34,8 @@ export const BanUserButton: FC<BanUserButtonProps> = ({
   label = '',
   onClick = null,
 }) => {
+  const { t } = useTranslation();
+
   async function buttonClicked({ id }): Promise<Boolean> {
     const data = {
       userId: id,
@@ -50,23 +55,26 @@ export const BanUserButton: FC<BanUserButtonProps> = ({
     return false;
   }
 
-  const actionString = isEnabled ? 'ban' : 'unban';
   const icon = isEnabled ? (
     <ExclamationCircleFilled style={{ color: 'var(--ant-error)' }} />
   ) : (
     <QuestionCircleFilled style={{ color: 'var(--ant-warning)' }} />
   );
 
-  const content = (
-    <>
-      Are you sure you want to {actionString} <strong>{user.displayName}</strong>
-      {isEnabled ? ' and remove their messages?' : '?'}
-    </>
+  const content = translateWithNode(
+    t,
+    isEnabled
+      ? Localization.Admin.BanUserButton.confirmBan
+      : Localization.Admin.BanUserButton.confirmUnban,
+    'name',
+    <strong>{user.displayName}</strong>,
   );
 
   const confirmBlockAction = () => {
     Modal.confirm({
-      title: `Confirm ${actionString}`,
+      title: isEnabled
+        ? t(Localization.Admin.BanUserButton.confirmBanTitle)
+        : t(Localization.Admin.BanUserButton.confirmUnbanTitle),
       content,
       onCancel: () => {},
       onOk: () =>
@@ -84,7 +92,7 @@ export const BanUserButton: FC<BanUserButtonProps> = ({
           }
         }),
       okType: 'danger',
-      okText: isEnabled ? 'Absolutely' : null,
+      okText: isEnabled ? t(Localization.Admin.BanUserButton.okBan) : null,
       icon,
     });
   };
@@ -97,7 +105,10 @@ export const BanUserButton: FC<BanUserButtonProps> = ({
       icon={isEnabled ? <StopTwoTone twoToneColor="#ff4d4f" /> : null}
       className="block-user-button"
     >
-      {label || actionString}
+      {label ||
+        (isEnabled
+          ? t(Localization.Admin.BanUserButton.ban)
+          : t(Localization.Admin.BanUserButton.unban))}
     </Button>
   );
 };

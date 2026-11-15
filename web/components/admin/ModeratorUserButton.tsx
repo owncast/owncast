@@ -2,8 +2,11 @@ import { Modal, Button } from 'antd';
 
 import { FC } from 'react';
 import dynamic from 'next/dynamic';
+import { useTranslation } from 'next-export-i18n';
 import { USER_SET_MODERATOR, fetchData } from '../../utils/apis';
 import { User } from '../../types/chat';
+import { Localization } from '../../types/localization';
+import { translateWithNode } from '../../utils/translateWithNode';
 
 // Lazy loaded components
 
@@ -32,6 +35,8 @@ export type ModeratorUserButtonProps = {
 };
 
 export const ModeratorUserButton: FC<ModeratorUserButtonProps> = ({ user, onClick = null }) => {
+  const { t } = useTranslation();
+
   async function buttonClicked({ id }, setAsModerator: Boolean): Promise<Boolean> {
     const data = {
       userId: id,
@@ -52,22 +57,26 @@ export const ModeratorUserButton: FC<ModeratorUserButtonProps> = ({ user, onClic
   }
 
   const isModerator = user.scopes?.includes('MODERATOR');
-  const actionString = isModerator ? 'remove moderator' : 'add moderator';
   const icon = isModerator ? (
     <ExclamationCircleFilled style={{ color: 'var(--ant-error)' }} />
   ) : (
     <QuestionCircleFilled style={{ color: 'var(--ant-warning)' }} />
   );
 
-  const content = (
-    <>
-      Are you sure you want to {actionString} <strong>{user.displayName}</strong>?
-    </>
+  const content = translateWithNode(
+    t,
+    isModerator
+      ? Localization.Admin.ModeratorUserButton.confirmRemove
+      : Localization.Admin.ModeratorUserButton.confirmAdd,
+    'name',
+    <strong>{user.displayName}</strong>,
   );
 
   const confirmBlockAction = () => {
     Modal.confirm({
-      title: `Confirm ${actionString}`,
+      title: isModerator
+        ? t(Localization.Admin.ModeratorUserButton.confirmRemoveTitle)
+        : t(Localization.Admin.ModeratorUserButton.confirmAddTitle),
       content,
       onCancel: () => {},
       onOk: () =>
@@ -85,7 +94,7 @@ export const ModeratorUserButton: FC<ModeratorUserButtonProps> = ({ user, onClic
           }
         }),
       okType: 'danger',
-      okText: isModerator ? 'Yup!' : null,
+      okText: isModerator ? t(Localization.Admin.ModeratorUserButton.okRemove) : null,
       icon,
     });
   };
@@ -104,7 +113,9 @@ export const ModeratorUserButton: FC<ModeratorUserButtonProps> = ({ user, onClic
       }
       className="block-user-button"
     >
-      {actionString}
+      {isModerator
+        ? t(Localization.Admin.ModeratorUserButton.remove)
+        : t(Localization.Admin.ModeratorUserButton.add)}
     </Button>
   );
 };
