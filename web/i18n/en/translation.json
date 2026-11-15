@@ -211,6 +211,10 @@
 			"timestamp": "Timestamp",
 			"warning": "Warning"
 		},
+		"MessageVisibilityToggle": {
+			"hide": "Click to hide this message",
+			"show": "Click to show this message"
+		},
 		"NewsFeed": {
 			"link": "Link",
 			"noNews": "No news.",

@@ -349,6 +349,12 @@ export const Localization = {
       filterHidden: 'Admin.ChatMessages.filterHidden',
     },
 
+    // Show/hide button on each chat message
+    MessageVisibilityToggle: {
+      hide: 'Admin.MessageVisibilityToggle.hide',
+      show: 'Admin.MessageVisibilityToggle.show',
+    },
+
     // Viewer info page
     ViewerInfo: {
       title: 'Admin.ViewerInfo.title',
