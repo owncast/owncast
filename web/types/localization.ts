@@ -742,6 +742,13 @@ export const Localization = {
       banThisUser: 'Admin.UserDetailsModal.banThisUser',
       unbanThisUser: 'Admin.UserDetailsModal.unbanThisUser',
     },
+
+    // Tooltip on a user's name
+    UserPopover: {
+      createdAt: 'Admin.UserPopover.createdAt',
+      moreInfo: 'Admin.UserPopover.moreInfo',
+      showDetails: 'Admin.UserPopover.showDetails',
+    },
   },
 
   /**

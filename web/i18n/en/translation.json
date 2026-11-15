@@ -450,6 +450,11 @@
 			"unbanThisUser": "Unban this user",
 			"userAgent": "User Agent:"
 		},
+		"UserPopover": {
+			"createdAt": "Created at: {{date}}.",
+			"moreInfo": "Click for more info.",
+			"showDetails": "Display more details about this user"
+		},
 		"Users": {
 			"pageDescription": "Everyone known to your server: chat viewers, authenticated and plugin-created users, and API integrations. Change moderator access, ban, or permanently remove users.",
 			"banReason": "Ban reason",
