@@ -290,6 +290,65 @@ export const Localization = {
       title: 'Admin.NewsFeed.title',
     },
 
+    // Admin home screen when no stream is active
+    Offline: {
+      noStreamActive: 'Admin.Offline.noStreamActive',
+      startOne: 'Admin.Offline.startOne',
+      broadcastingTitle: 'Admin.Offline.broadcastingTitle',
+      broadcastingLink: 'Admin.Offline.broadcastingLink',
+      streamingUrl: 'Admin.Offline.streamingUrl',
+      streamingKeys: 'Admin.Offline.streamingKeys',
+      viewStreamKeys: 'Admin.Offline.viewStreamKeys',
+      streamKeyOverridden: 'Admin.Offline.streamKeyOverridden',
+      embedTitle: 'Admin.Offline.embedTitle',
+      embedLink: 'Admin.Offline.embedLink',
+      chatDisabledTitle: 'Admin.Offline.chatDisabledTitle',
+      chatDisabledDescription: 'Admin.Offline.chatDisabledDescription',
+      directoryTitle: 'Admin.Offline.directoryTitle',
+      directoryDescription: 'Admin.Offline.directoryDescription',
+      directoryLink: 'Admin.Offline.directoryLink',
+      fediverseTitle: 'Admin.Offline.fediverseTitle',
+      fediverseDescription: 'Admin.Offline.fediverseDescription',
+    },
+
+    // Stream health summary on the admin home screen
+    StreamHealthOverview: {
+      healthyStream: 'Admin.StreamHealthOverview.healthyStream',
+      yes: 'Admin.StreamHealthOverview.yes',
+      no: 'Admin.StreamHealthOverview.no',
+      playbackHealth: 'Admin.StreamHealthOverview.playbackHealth',
+      representation: 'Admin.StreamHealthOverview.representation',
+      troubleshoot: 'Admin.StreamHealthOverview.troubleshoot',
+    },
+
+    // Admin home screen while a stream is live
+    Home: {
+      outboundVideoStream: 'Admin.Home.outboundVideoStream',
+      outboundAudioStream: 'Admin.Home.outboundAudioStream',
+      streamStarted: 'Admin.Home.streamStarted',
+      viewers: 'Admin.Home.viewers',
+      peakViewerCount: 'Admin.Home.peakViewerCount',
+      outboundStreamDetails: 'Admin.Home.outboundStreamDetails',
+      inboundStreamDetails: 'Admin.Home.inboundStreamDetails',
+      input: 'Admin.Home.input',
+      inboundVideoStream: 'Admin.Home.inboundVideoStream',
+      inboundAudioStream: 'Admin.Home.inboundAudioStream',
+    },
+
+    // Admin chat messages page
+    ChatMessages: {
+      title: 'Admin.ChatMessages.title',
+      description: 'Admin.ChatMessages.description',
+      bulkLabel: 'Admin.ChatMessages.bulkLabel',
+      show: 'Admin.ChatMessages.show',
+      hide: 'Admin.ChatMessages.hide',
+      columnTime: 'Admin.ChatMessages.columnTime',
+      columnUser: 'Admin.ChatMessages.columnUser',
+      columnMessage: 'Admin.ChatMessages.columnMessage',
+      filterVisible: 'Admin.ChatMessages.filterVisible',
+      filterHidden: 'Admin.ChatMessages.filterHidden',
+    },
+
     // Viewer info page
     ViewerInfo: {
       title: 'Admin.ViewerInfo.title',
@@ -507,6 +566,14 @@ export const Localization = {
       pageDescription: 'Admin.Users.pageDescription',
       searchPlaceholder: 'Admin.Users.searchPlaceholder',
       banReason: 'Admin.Users.banReason',
+      viewersDocumentation: 'Admin.Users.viewersDocumentation',
+      noConnectedClients: 'Admin.Users.noConnectedClients',
+      tabConnected: 'Admin.Users.tabConnected',
+      tabOffline: 'Admin.Users.tabOffline',
+      tabAllUsers: 'Admin.Users.tabAllUsers',
+      tabModerators: 'Admin.Users.tabModerators',
+      tabBanned: 'Admin.Users.tabBanned',
+      tabIpBans: 'Admin.Users.tabIpBans',
     },
 
     // Plugins admin (overview list, per-plugin detail, sidebar submenu)

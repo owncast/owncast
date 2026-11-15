@@ -44,6 +44,18 @@
 			"optionSoundOnlyLabel": "Only if sound is available",
 			"title": "Autoplay"
 		},
+		"ChatMessages": {
+			"bulkLabel": "Check multiple messages to change their visibility to:",
+			"columnMessage": "Message",
+			"columnTime": "Time",
+			"columnUser": "User",
+			"description": "Manage the messages from viewers that show up on your stream.",
+			"filterHidden": "Hidden messages",
+			"filterVisible": "Visible messages",
+			"hide": "Hide",
+			"show": "Show",
+			"title": "Chat Messages"
+		},
 		"EditFavicon": {
 			"label": "Favicon",
 			"resetButton": "Reset",
@@ -178,6 +190,18 @@
 			"upgradeAvailable": "A new version of Owncast is available.",
 			"upgradeLink": "Visit the upgrade page"
 		},
+		"Home": {
+			"inboundAudioStream": "Inbound Audio Stream",
+			"inboundStreamDetails": "Inbound Stream Details",
+			"inboundVideoStream": "Inbound Video Stream",
+			"input": "Input",
+			"outboundAudioStream": "Outbound Audio Stream",
+			"outboundStreamDetails": "Outbound Stream Details",
+			"outboundVideoStream": "Outbound Video Stream",
+			"peakViewerCount": "Peak viewer count",
+			"streamStarted": "Stream started {{time}}",
+			"viewers": "Viewers"
+		},
 		"LogTable": {
 			"error": "Error",
 			"info": "Info",
@@ -191,6 +215,25 @@
 			"link": "Link",
 			"noNews": "No news.",
 			"title": "News & Updates from Owncast"
+		},
+		"Offline": {
+			"broadcastingLink": "Learn how to point your existing software to your new server and start streaming your content.",
+			"broadcastingTitle": "Use your broadcasting software",
+			"chatDisabledDescription": "Chat will continue to be disabled until you begin a live stream.",
+			"chatDisabledTitle": "Chat is disabled",
+			"directoryDescription": "List yourself in the Owncast Directory and show off your stream.",
+			"directoryLink": "Enable it in settings.",
+			"directoryTitle": "Find an audience on the Owncast Directory",
+			"embedLink": "Learn how you can add your Owncast stream to other sites you control.",
+			"embedTitle": "Embed your video onto other sites",
+			"fediverseDescription": "<a href=\"/admin/config-federation/\">Enable Owncast social features</a> to have your instance join the Fediverse, allowing people to follow, share and engage with your live stream.",
+			"fediverseTitle": "Add your Owncast instance to the Fediverse",
+			"noStreamActive": "No stream is active",
+			"startOne": "You should start one.",
+			"streamKeyOverridden": "Overridden via command line.",
+			"streamingKeys": "Streaming Keys:",
+			"streamingUrl": "Streaming URL:",
+			"viewStreamKeys": "View"
 		},
 		"PlaybackClients": {
 			"description": "Every client currently playing your video, with the most recent playback health measured for it. Clients that report their own playback provide more detail than the ones the server can only observe. Quality is the bitrate advertised in your stream playlist, which includes audio, so it sits near but not exactly on the video bitrate you configured.",
@@ -400,10 +443,26 @@
 			"variantsUpdated": "Variants updated",
 			"videoCodecUpdated": "Video codec updated."
 		},
+		"StreamHealthOverview": {
+			"healthyStream": "Healthy Stream",
+			"no": "No",
+			"playbackHealth": "Playback Health",
+			"representation": "Stream health represents {{percent}}% of all known players. Other player status is unknown.",
+			"troubleshoot": "TROUBLESHOOT",
+			"yes": "Yes"
+		},
 		"Users": {
-			"pageDescription": "Everyone known to your server: chat viewers, authenticated and plugin-created users, and API integrations. Change moderator access, ban, or permanently remove users.",
 			"banReason": "Ban reason",
-			"pageTitle": "Users"
+			"noConnectedClients": "When a stream is active and chat is enabled, connected chat clients will be displayed here.",
+			"pageDescription": "Everyone known to your server: chat viewers, authenticated and plugin-created users, and API integrations. Change moderator access, ban, or permanently remove users.",
+			"pageTitle": "Users",
+			"tabAllUsers": "All Users",
+			"tabBanned": "Banned",
+			"tabConnected": "Connected",
+			"tabIpBans": "IP Bans",
+			"tabModerators": "Moderators",
+			"tabOffline": "offline",
+			"viewersDocumentation": "Visit the <a href=\"https://owncast.online/docs/viewers/?source=admin\" target=\"_blank\" rel=\"noopener noreferrer\">documentation</a> to configure additional details about your viewers."
 		},
 		"VideoVariantForm": {
 			"bitrateDisabledPassthrough": "Bitrate selection is disabled when Video Passthrough is enabled.",
