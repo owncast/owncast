@@ -1,11 +1,26 @@
 {
 	"Admin": {
 		"AccessTokens": {
+			"adminAccess": "Has admin access",
+			"adminAccessDescription": "Can perform administrative actions such as moderation, get server statuses, etc.",
+			"columnLastUsed": "Last Used",
+			"columnName": "Name",
+			"columnScopes": "Scopes",
+			"columnToken": "Token",
+			"createAccessToken": "Create Access Token",
 			"createNewAccessToken": "Create New Access token",
+			"description": "Access tokens are used to allow external, 3rd party tools to perform specific actions on your Owncast server. They should be kept secure and never included in client code, instead they should be kept on a server that you control.",
 			"nameDescription": "The name will be displayed as the chat user when sending messages with this access token.",
 			"namePlaceholder": "Name of bot, service, or integration",
+			"never": "Never",
+			"readMoreDocs": "Read more about how to use these tokens, with examples, at <a href=\"https://owncast.online/docs/integrations/?source=admin\" rel=\"noopener noreferrer\" target=\"_blank\">our documentation</a>.",
 			"selectAll": "Select all",
-			"selectPermissions": "Select the permissions this access token will have. It cannot be edited after it's created."
+			"selectPermissions": "Select the permissions this access token will have. It cannot be edited after it's created.",
+			"systemMessages": "System messages",
+			"systemMessagesDescription": "Can send official messages on behalf of the system.",
+			"title": "Access Tokens",
+			"userChatMessages": "User chat messages",
+			"userChatMessagesDescription": "Can send chat messages on behalf of the owner of this token."
 		},
 		"Actions": {
 			"columnColor": "Color",
