@@ -205,6 +205,12 @@ export const Localization = {
       resetConfirmCancel: 'Admin.EditFavicon.resetConfirmCancel',
     },
 
+    // ToggleSwitch component specific keys
+    ToggleSwitch: {
+      on: 'Admin.ToggleSwitch.on',
+      off: 'Admin.ToggleSwitch.off',
+    },
+
     // TextField component specific keys
     TextField: {
       updateButton: 'Admin.TextField.updateButton',
