@@ -1,10 +1,12 @@
 import { FC, useEffect, useState } from 'react';
 import classNames from 'classnames';
 import { Input, Form, InputNumber, Button } from 'antd';
+import { useTranslation } from 'next-export-i18n';
 import { FieldUpdaterFunc } from '../../types/config-section';
 import { StatusState } from '../../utils/input-statuses';
 import { FormStatusIndicator } from './FormStatusIndicator';
 import { PASSWORD_COMPLEXITY_RULES, REGEX_PASSWORD } from '../../utils/config-constants';
+import { Localization } from '../../types/localization';
 
 export const TEXTFIELD_TYPE_TEXT = 'default';
 export const TEXTFIELD_TYPE_PASSWORD = 'password'; // Input.Password
@@ -56,6 +58,7 @@ export const TextField: FC<TextFieldProps> = ({
   value = '',
   hasComplexityRequirements = false,
 }) => {
+  const { t } = useTranslation();
   const [hasPwdChanged, setHasPwdChanged] = useState(false);
   const [showPwdButton, setShowPwdButton] = useState(false);
   const [form] = Form.useForm();
@@ -196,7 +199,7 @@ export const TextField: FC<TextFieldProps> = ({
                     onClick={onHandleSubmit}
                     disabled={!hasPwdChanged}
                   >
-                    Update
+                    {t(Localization.Admin.TextField.updateButton)}
                   </Button>
                 </div>
               )}

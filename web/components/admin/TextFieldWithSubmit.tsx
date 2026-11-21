@@ -1,4 +1,5 @@
 import { Button } from 'antd';
+import { useTranslation } from 'next-export-i18n';
 import classNames from 'classnames';
 import { FC, useContext, useEffect, useState } from 'react';
 import { UpdateArgs } from '../../types/config-section';
@@ -13,6 +14,7 @@ import {
 import { ServerStatusContext } from '../../utils/server-status-context';
 import { FormStatusIndicator } from './FormStatusIndicator';
 import { TextField, TextFieldProps } from './TextField';
+import { Localization } from '../../types/localization';
 
 export const TEXTFIELD_TYPE_TEXTAREA = 'textarea';
 export const TEXTFIELD_TYPE_URL = 'url';
@@ -32,6 +34,7 @@ export const TextFieldWithSubmit: FC<TextFieldWithSubmitProps> = ({
   useTrimLead,
   ...textFieldProps // rest of props
 }) => {
+  const { t } = useTranslation();
   const [submitStatus, setSubmitStatus] = useState<StatusState>(null);
 
   const [hasChanged, setHasChanged] = useState(false);
@@ -143,7 +146,7 @@ export const TextFieldWithSubmit: FC<TextFieldWithSubmitProps> = ({
                 onClick={handleSubmit}
                 disabled={!hasChanged}
               >
-                Update
+                {t(Localization.Admin.TextField.updateButton)}
               </Button>
             )}
           </div>

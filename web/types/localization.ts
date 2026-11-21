@@ -205,6 +205,11 @@ export const Localization = {
       resetConfirmCancel: 'Admin.EditFavicon.resetConfirmCancel',
     },
 
+    // TextField component specific keys
+    TextField: {
+      updateButton: 'Admin.TextField.updateButton',
+    },
+
     // VideoVariantForm component specific keys
     VideoVariantForm: {
       bitrateDisabledPassthrough: 'Admin.VideoVariantForm.bitrateDisabledPassthrough',
@@ -457,6 +462,8 @@ export const Localization = {
       fileTypeNotSupported: 'Admin.StatusMessages.fileTypeNotSupported',
       pleaseEnterTag: 'Admin.StatusMessages.pleaseEnterTag',
       tagAlreadyUsed: 'Admin.StatusMessages.tagAlreadyUsed',
+      success: 'Admin.StatusMessages.success',
+      errorOccurred: 'Admin.StatusMessages.errorOccurred',
     },
 
     // Actions page

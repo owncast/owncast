@@ -40,17 +40,17 @@ const INPUT_STATES: InputStates = {
   [STATUS_SUCCESS]: {
     type: STATUS_SUCCESS,
     icon: <CheckCircleFilled style={{ color: 'green' }} />,
-    message: 'Success!',
+    message: '',
   },
   [STATUS_ERROR]: {
     type: STATUS_ERROR,
     icon: <ExclamationCircleFilled style={{ color: 'red' }} />,
-    message: 'An error occurred.',
+    message: '',
   },
   [STATUS_INVALID]: {
     type: STATUS_INVALID,
     icon: <ExclamationCircleFilled style={{ color: 'red' }} />,
-    message: 'An error occurred.',
+    message: '',
   },
   [STATUS_PROCESSING]: {
     type: STATUS_PROCESSING,
@@ -64,7 +64,8 @@ const INPUT_STATES: InputStates = {
   },
 };
 
-// Don't like any of the default messages in INPUT_STATES? Create a state with custom message by providing an icon style with your message.
+// Without a message, FormStatusIndicator shows a translated default for success and error states.
+// Pass a message to show your own text with the state's icon.
 export function createInputStatus(type: InputStatusTypes, message?: string): StatusState {
   if (!type || !INPUT_STATES[type]) {
     return null;
