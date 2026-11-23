@@ -205,6 +205,51 @@ export const Localization = {
       resetConfirmCancel: 'Admin.EditFavicon.resetConfirmCancel',
     },
 
+    // ComposeFederatedPost component specific keys
+    ComposeFederatedPost: {
+      title: 'Admin.ComposeFederatedPost.title',
+      cancel: 'Admin.ComposeFederatedPost.cancel',
+      post: 'Admin.ComposeFederatedPost.post',
+      statusSuccess: 'Admin.ComposeFederatedPost.statusSuccess',
+      statusError: 'Admin.ComposeFederatedPost.statusError',
+      description: 'Admin.ComposeFederatedPost.description',
+      placeholder: 'Admin.ComposeFederatedPost.placeholder',
+    },
+
+    // FediverseActions component specific keys
+    FediverseActions: {
+      title: 'Admin.FediverseActions.title',
+      description: 'Admin.FediverseActions.description',
+      columnAction: 'Admin.FediverseActions.columnAction',
+      columnFrom: 'Admin.FediverseActions.columnFrom',
+      columnWhen: 'Admin.FediverseActions.columnWhen',
+      typeShare: 'Admin.FediverseActions.typeShare',
+      typeLike: 'Admin.FediverseActions.typeLike',
+      typeFollow: 'Admin.FediverseActions.typeFollow',
+    },
+
+    // FediverseFollowers component specific keys
+    FediverseFollowers: {
+      columnName: 'Admin.FediverseFollowers.columnName',
+      columnUrl: 'Admin.FediverseFollowers.columnUrl',
+      columnApprove: 'Admin.FediverseFollowers.columnApprove',
+      columnReject: 'Admin.FediverseFollowers.columnReject',
+      rejectTooltip: 'Admin.FediverseFollowers.rejectTooltip',
+      columnRequested: 'Admin.FediverseFollowers.columnRequested',
+      columnRejectedBlocked: 'Admin.FediverseFollowers.columnRejectedBlocked',
+      columnAdded: 'Admin.FediverseFollowers.columnAdded',
+      columnRemove: 'Admin.FediverseFollowers.columnRemove',
+      removeTooltip: 'Admin.FediverseFollowers.removeTooltip',
+      columnBlock: 'Admin.FediverseFollowers.columnBlock',
+      blockTooltip: 'Admin.FediverseFollowers.blockTooltip',
+      tabFollowers: 'Admin.FediverseFollowers.tabFollowers',
+      followersDescription: 'Admin.FediverseFollowers.followersDescription',
+      tabRequests: 'Admin.FediverseFollowers.tabRequests',
+      requestsDescription: 'Admin.FediverseFollowers.requestsDescription',
+      tabBlocked: 'Admin.FediverseFollowers.tabBlocked',
+      blockedDescription: 'Admin.FediverseFollowers.blockedDescription',
+    },
+
     // VideoVariantForm component specific keys
     VideoVariantForm: {
       bitrateDisabledPassthrough: 'Admin.VideoVariantForm.bitrateDisabledPassthrough',

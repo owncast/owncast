@@ -2,11 +2,13 @@ import { ReactElement, useEffect, useState } from 'react';
 import { Table, Typography } from 'antd';
 import { ColumnsType } from 'antd/lib/table/interface';
 import { format } from 'date-fns';
+import { useTranslation } from 'next-export-i18n';
 import { FEDERATION_ACTIONS, fetchData } from '../../../utils/apis';
 
 import { isEmptyObject } from '../../../utils/format';
 
 import { AdminLayout } from '../../../components/layouts/AdminLayout';
+import { Localization } from '../../../types/localization';
 
 const { Title, Paragraph } = Typography;
 
@@ -18,6 +20,7 @@ export interface Action {
 }
 
 export default function FediverseActions() {
+  const { t } = useTranslation();
   const [actions, setActions] = useState<Action[]>([]);
   const [totalCount, setTotalCount] = useState<number>(0);
   const [currentPage, setCurrentPage] = useState<number>(0);
@@ -46,7 +49,7 @@ export default function FediverseActions() {
 
   const columns: ColumnsType<Action> = [
     {
-      title: 'Action',
+      title: t(Localization.Admin.FediverseActions.columnAction),
       dataIndex: 'type',
       key: 'type',
       width: 50,
@@ -56,15 +59,15 @@ export default function FediverseActions() {
         switch (record.type) {
           case 'FEDIVERSE_ENGAGEMENT_REPOST':
             image = '/img/repost.svg';
-            title = 'Share';
+            title = t(Localization.Admin.FediverseActions.typeShare);
             break;
           case 'FEDIVERSE_ENGAGEMENT_LIKE':
             image = '/img/like.svg';
-            title = 'Like';
+            title = t(Localization.Admin.FediverseActions.typeLike);
             break;
           case 'FEDIVERSE_ENGAGEMENT_FOLLOW':
             image = '/img/follow.svg';
-            title = 'Follow';
+            title = t(Localization.Admin.FediverseActions.typeFollow);
             break;
           default:
             image = '';
@@ -88,13 +91,13 @@ export default function FediverseActions() {
       },
     },
     {
-      title: 'From',
+      title: t(Localization.Admin.FediverseActions.columnFrom),
       dataIndex: 'actorIRI',
       key: 'from',
       render: (_, record) => <a href={record.actorIRI}>{record.actorIRI}</a>,
     },
     {
-      title: 'When',
+      title: t(Localization.Admin.FediverseActions.columnWhen),
       dataIndex: 'timestamp',
       key: 'timestamp',
       render: (_, record) => {
@@ -127,11 +130,8 @@ export default function FediverseActions() {
 
   return (
     <div>
-      <Title level={3}>Fediverse Actions</Title>
-      <Paragraph>
-        Below is a list of actions that were taken by others in response to your posts as well as
-        people who requested to follow you.
-      </Paragraph>
+      <Title level={3}>{t(Localization.Admin.FediverseActions.title)}</Title>
+      <Paragraph>{t(Localization.Admin.FediverseActions.description)}</Paragraph>
       {makeTable(actions, columns)}
     </div>
   );

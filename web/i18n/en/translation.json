@@ -44,6 +44,15 @@
 			"optionSoundOnlyLabel": "Only if sound is available",
 			"title": "Autoplay"
 		},
+		"ComposeFederatedPost": {
+			"cancel": "Cancel",
+			"description": "Tell the world about your future streaming plans or let your followers know to tune in.",
+			"placeholder": "I'm still live, come join me!",
+			"post": "Post",
+			"statusError": "Error",
+			"statusSuccess": "Success",
+			"title": "Post to Followers"
+		},
 		"EditFavicon": {
 			"label": "Favicon",
 			"resetButton": "Reset",
@@ -123,6 +132,36 @@
 			"unfeatureConfirm": "Unfeature {{name}}?",
 			"unsupportedFeaturedStreams": "This Owncast server does not support featured streams yet. Ask the server owner to upgrade Owncast.",
 			"url": "URL"
+		},
+		"FediverseActions": {
+			"columnAction": "Action",
+			"columnFrom": "From",
+			"columnWhen": "When",
+			"description": "Below is a list of actions that were taken by others in response to your posts as well as people who requested to follow you.",
+			"title": "Fediverse Actions",
+			"typeFollow": "Follow",
+			"typeLike": "Like",
+			"typeShare": "Share"
+		},
+		"FediverseFollowers": {
+			"blockTooltip": "Block this follower (prevents them from following again)",
+			"blockedDescription": "The following people were either rejected or blocked by you. You can approve them as a follower.",
+			"columnAdded": "Added",
+			"columnApprove": "Approve",
+			"columnBlock": "Block",
+			"columnName": "Name",
+			"columnReject": "Reject",
+			"columnRejectedBlocked": "Rejected/Blocked",
+			"columnRemove": "Remove",
+			"columnRequested": "Requested",
+			"columnUrl": "URL",
+			"followersDescription": "The following accounts get notified when you go live or send a post.",
+			"rejectTooltip": "Reject and block this request",
+			"removeTooltip": "Remove this follower (they can follow again)",
+			"requestsDescription": "The following people are requesting to follow your Owncast server on the <a href=\"https://en.wikipedia.org/wiki/Fediverse\" target=\"_blank\" rel=\"noopener noreferrer\">Fediverse</a> and be alerted to when you go live. Each must be approved.",
+			"tabBlocked": "Blocked",
+			"tabFollowers": "Followers",
+			"tabRequests": "Requests"
 		},
 		"HardwareInfo": {
 			"cpu": "CPU",
