@@ -5,8 +5,11 @@ import classNames from 'classnames';
 import Head from 'next/head';
 import dynamic from 'next/dynamic';
 import { Button, Typography } from 'antd';
+import { useTranslation } from 'next-export-i18n';
 import styles from './OfflineEmbed.module.scss';
 import { Modal } from '../Modal/Modal';
+import { Translation } from '../Translation/Translation';
+import { Localization } from '../../../types/localization';
 
 // The follow form is antd v6 (the first surface migrated off v4); theming
 // comes from the app-wide AntdProvider in pages/_app.tsx. Load the form
@@ -36,6 +39,7 @@ export const OfflineEmbed: FC<OfflineEmbedProps> = ({
   image,
   supportsFollows,
 }) => {
+  const { t } = useTranslation();
   const [currentMode, setCurrentMode] = useState(EmbedMode.CanFollow);
   const [showFollowModal, setShowFollowModal] = useState(false);
 
@@ -65,7 +69,10 @@ export const OfflineEmbed: FC<OfflineEmbedProps> = ({
 
           <div className={styles.messageContainer}>
             <Title level={2} className={styles.offlineTitle}>
-              This stream is not currently live.
+              <Translation
+                translationKey={Localization.Frontend.OfflineEmbed.notLive}
+                defaultText="This stream is not currently live."
+              />
             </Title>
             <div className={styles.message} dangerouslySetInnerHTML={{ __html: subtitle }} />
           </div>
@@ -73,10 +80,13 @@ export const OfflineEmbed: FC<OfflineEmbedProps> = ({
           {currentMode === EmbedMode.CanFollow && (
             <>
               <Button className={styles.followButton} type="primary" onClick={followButtonPressed}>
-                Follow Server
+                <Translation
+                  translationKey={Localization.Frontend.OfflineEmbed.followServer}
+                  defaultText="Follow Server"
+                />
               </Button>
               <Modal
-                title={`Follow ${streamName}`}
+                title={t(Localization.Frontend.FollowModal.title, { name: streamName })}
                 open={showFollowModal}
                 handleCancel={() => setShowFollowModal(false)}
               >

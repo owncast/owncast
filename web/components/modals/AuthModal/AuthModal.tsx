@@ -14,6 +14,8 @@ import {
   clientConfigStateAtom,
 } from '../../stores/ClientConfigStore';
 import { ComponentError } from '../../ui/ComponentError/ComponentError';
+import { Translation } from '../../ui/Translation/Translation';
+import { Localization } from '../../../types/localization';
 
 export type AuthModalProps = {
   open: boolean;
@@ -76,7 +78,12 @@ export const AuthModal: FC<AuthModalProps> = ({ open, handleClose, forceTabs }) 
 
   return (
     <Modal
-      title="Authenticate"
+      title={
+        <Translation
+          translationKey={Localization.Frontend.AuthModal.title}
+          defaultText="Authenticate"
+        />
+      }
       open={open}
       onCancel={handleClose}
       maskClosable={false}

@@ -3,6 +3,7 @@ import React, { FC, useEffect, useState } from 'react';
 import { useAtom, useAtomValue } from 'jotai';
 import sanitizeHtml from 'sanitize-html';
 import Graphemer from 'graphemer';
+import { useTranslation } from 'next-export-i18n';
 
 import dynamic from 'next/dynamic';
 import classNames from 'classnames';
@@ -10,6 +11,7 @@ import ContentEditable from './ContentEditable';
 import { websocketServiceAtom, chatInputDraftAtom } from '../../stores/ClientConfigStore';
 import { MessageType } from '../../../interfaces/socket-events';
 import styles from './ChatTextField.module.scss';
+import { Localization } from '../../../types/localization';
 
 // Lazy loaded components
 
@@ -125,6 +127,7 @@ export const ChatTextField: FC<ChatTextFieldProps> = ({
   focusInput,
   disabledPlaceholder,
 }) => {
+  const { t } = useTranslation();
   const [inputDraft, setInputDraft] = useAtom(chatInputDraftAtom);
   const [characterCount, setCharacterCount] = useState(defaultText?.length);
   const websocketService = useAtomValue(websocketServiceAtom);
@@ -282,7 +285,9 @@ export const ChatTextField: FC<ChatTextFieldProps> = ({
           id="chat-input-content-editable"
           html={defaultText || ''}
           placeholder={
-            enabled ? 'Send a message to chat' : disabledPlaceholder || 'Chat is disabled'
+            enabled
+              ? t(Localization.Frontend.ChatTextField.placeholder)
+              : disabledPlaceholder || t(Localization.Frontend.chatDisabled)
           }
           disabled={!enabled}
           onKeyDown={onKeyDown}
@@ -291,7 +296,7 @@ export const ChatTextField: FC<ChatTextFieldProps> = ({
           onRootRef={onRootRef}
           style={{ whiteSpace: 'pre-wrap', width: '100%' }}
           role="textbox"
-          aria-label="Chat text input"
+          aria-label={t(Localization.Frontend.ChatTextField.inputLabel)}
         />
         {enabled && (
           <div style={{ display: 'flex', paddingLeft: '5px' }}>
@@ -306,20 +311,20 @@ export const ChatTextField: FC<ChatTextFieldProps> = ({
             >
               <button
                 type="button"
-                aria-label="Emoji picker"
+                aria-label={t(Localization.Frontend.ChatTextField.emojiPicker)}
                 id="owncast-emoji-picker-button"
                 className={styles.emojiButton}
-                title="Emoji picker button"
+                title={t(Localization.Frontend.ChatTextField.emojiPicker)}
               >
                 <SmileOutlined />
               </button>
             </Popover>
             <button
               type="button"
-              aria-label="Send message"
+              aria-label={t(Localization.Frontend.ChatTextField.sendMessage)}
               id="owncast-send-message-button"
               className={styles.sendButton}
-              title="Send message Button"
+              title={t(Localization.Frontend.ChatTextField.sendMessage)}
               onClick={sendMessage}
             >
               <SendOutlined />

@@ -23,7 +23,13 @@ export type FollowModalProps = {
 
 export const FollowModal: FC<FollowModalProps> = ({ open, handleClose, account, name }) => (
   <Modal
-    title={`Follow ${name}`}
+    title={
+      <Translation
+        translationKey={Localization.Frontend.FollowModal.title}
+        vars={{ name }}
+        defaultText="Follow {{name}}"
+      />
+    }
     open={open}
     onCancel={handleClose}
     width="550px"

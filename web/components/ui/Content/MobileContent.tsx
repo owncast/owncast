@@ -13,6 +13,7 @@ import { CustomPageContent } from '../CustomPageContent/CustomPageContent';
 import { PluginTabFrame } from '../PluginTabFrame/PluginTabFrame';
 import { ContentHeader } from '../../common/ContentHeader/ContentHeader';
 import { ComponentError } from '../ComponentError/ComponentError';
+import { Translation } from '../Translation/Translation';
 
 export type MobileContentProps = {
   name: string;
@@ -98,13 +99,37 @@ export const MobileContent: FC<MobileContentProps> = ({
 
   const items: NonNullable<TabsProps['items']> = [];
 
-  items.push({ label: 'About', key: '0', children: aboutTabContent });
+  items.push({
+    label: (
+      <Translation translationKey={Localization.Frontend.Content.aboutTab} defaultText="About" />
+    ),
+    key: '0',
+    children: aboutTabContent,
+  });
   if (showFollowersTab) {
-    items.push({ label: 'Followers', key: '1', children: followersTabContent });
+    items.push({
+      label: (
+        <Translation
+          translationKey={Localization.Frontend.Content.followersTab}
+          defaultText="Followers"
+        />
+      ),
+      key: '1',
+      children: followersTabContent,
+    });
   }
   // Add Featured tab if there are featured streams
   if (federatedServers && federatedServers.length > 0) {
-    items.push({ label: 'Featured', key: '2', children: streamsTabContent });
+    items.push({
+      label: (
+        <Translation
+          translationKey={Localization.Frontend.Content.featuredTab}
+          defaultText="Featured"
+        />
+      ),
+      key: '2',
+      children: streamsTabContent,
+    });
   }
   // Plugin-contributed tabs render after the built-ins. Key is the
   // slug+title combination; the host's validator rejects duplicate

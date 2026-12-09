@@ -4,6 +4,8 @@ import classNames from 'classnames';
 import dynamic from 'next/dynamic';
 import styles from './ActionButtonMenu.module.scss';
 import { ExternalAction, ExternalActionUtils } from '../../../interfaces/external-action';
+import { Translation } from '../../ui/Translation/Translation';
+import { Localization } from '../../../types/localization';
 
 // Lazy loaded components
 
@@ -72,7 +74,11 @@ export const ActionButtonMenu: FC<ActionButtonMenuProps> = ({
       key: FOLLOW_KEY,
       label: (
         <span className={styles.item}>
-          <HeartOutlined className={styles.icon} /> Follow this stream
+          <HeartOutlined className={styles.icon} />{' '}
+          <Translation
+            translationKey={Localization.Frontend.ActionButtons.followThisStream}
+            defaultText="Follow this stream"
+          />
         </span>
       ),
     });
@@ -84,7 +90,10 @@ export const ActionButtonMenu: FC<ActionButtonMenuProps> = ({
       label: (
         <span className={styles.item}>
           <BellOutlined className={styles.icon} />
-          Notify when live
+          <Translation
+            translationKey={Localization.Frontend.ActionButtons.notifyWhenLive}
+            defaultText="Notify when live"
+          />
         </span>
       ),
     });
