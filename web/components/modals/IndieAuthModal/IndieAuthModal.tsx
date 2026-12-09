@@ -1,9 +1,10 @@
-import { Alert, Input, Space, Spin, Collapse, Typography, Button } from 'antd';
+import { Alert, Input, Space, Spin, Collapse, Button } from 'antd';
 import dynamic from 'next/dynamic';
 import React, { FC, useState } from 'react';
+import { useTranslation } from 'next-export-i18n';
 import { isValidUrl } from '../../../utils/validators';
-
-const { Link } = Typography;
+import { Translation } from '../../ui/Translation/Translation';
+import { Localization } from '../../../types/localization';
 
 // Lazy loaded components
 
@@ -22,27 +23,29 @@ export const IndieAuthModal: FC<IndieAuthModalProps> = ({
   displayName: username,
   accessToken,
 }) => {
+  const { t } = useTranslation();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [valid, setValid] = useState(false);
   const [host, setHost] = useState('');
 
   const message = !authenticated ? (
-    <span>
-      Use your own domain to authenticate <span>{username}</span> or login as a previously{' '}
-      authenticated chat user using IndieAuth.
-    </span>
+    <Translation
+      translationKey={Localization.Frontend.IndieAuthModal.description}
+      vars={{ username }}
+      defaultText="Use your own domain to authenticate <span>{{username}}</span> or login as a previously authenticated chat user using IndieAuth."
+    />
   ) : (
-    <span>
-      <b>You are already authenticated</b>. However, you can add other domains or log in as a
-      different user.
-    </span>
+    <Translation
+      translationKey={Localization.Frontend.AuthModal.alreadyAuthenticated}
+      defaultText="<b>You are already authenticated</b>. However, you can add other domains or log in as a different user."
+    />
   );
 
   let errorMessageText = errorMessage;
   if (errorMessageText) {
     if (errorMessageText.includes('url does not support indieauth')) {
-      errorMessageText = 'The provided URL is either invalid or does not support IndieAuth.';
+      errorMessageText = t(Localization.Frontend.AuthModal.invalidIndieAuthUrl);
     }
   }
 
@@ -99,7 +102,7 @@ export const IndieAuthModal: FC<IndieAuthModalProps> = ({
         return;
       }
       if (!content.redirect) {
-        setErrorMessage('Auth provider did not return a redirect URL.');
+        setErrorMessage(t(Localization.Frontend.IndieAuthModal.noRedirect));
         setLoading(false);
         return;
       }
@@ -120,9 +123,19 @@ export const IndieAuthModal: FC<IndieAuthModalProps> = ({
       <Space orientation="vertical">
         {message}
         {errorMessageText && (
-          <Alert message="Error" description={errorMessageText} type="error" showIcon />
+          <Alert
+            message={t(Localization.Frontend.AuthModal.error)}
+            description={errorMessageText}
+            type="error"
+            showIcon
+          />
         )}
-        <div>Your domain</div>
+        <div>
+          <Translation
+            translationKey={Localization.Frontend.IndieAuthModal.domainLabel}
+            defaultText="Your domain"
+          />
+        </div>
         <Input.Search
           addonBefore="https://"
           onInput={onInput}
@@ -143,19 +156,25 @@ export const IndieAuthModal: FC<IndieAuthModalProps> = ({
           items={[
             {
               key: 'header',
-              label: 'Learn more about using IndieAuth to authenticate with chat.',
+              label: (
+                <Translation
+                  translationKey={Localization.Frontend.IndieAuthModal.learnMore}
+                  defaultText="Learn more about using IndieAuth to authenticate with chat."
+                />
+              ),
               children: (
                 <>
                   <p>
-                    IndieAuth allows for a completely independent and decentralized way of
-                    identifying yourself using your own domain.
+                    <Translation
+                      translationKey={Localization.Frontend.IndieAuthModal.explanation}
+                      defaultText="IndieAuth allows for a completely independent and decentralized way of identifying yourself using your own domain."
+                    />
                   </p>
                   <p>
-                    If you run an Owncast instance, you can use that domain here. Otherwise,{' '}
-                    <Link href="https://indieauth.net/#providers">
-                      learn more about how you can support IndieAuth
-                    </Link>
-                    .
+                    <Translation
+                      translationKey={Localization.Frontend.IndieAuthModal.ownInstance}
+                      defaultText="If you run an Owncast instance, you can use that domain here. Otherwise, <a href='https://indieauth.net/#providers'>learn more about how you can support IndieAuth</a>."
+                    />
                   </p>
                 </>
               ),
@@ -163,8 +182,10 @@ export const IndieAuthModal: FC<IndieAuthModalProps> = ({
           ]}
         />
         <div>
-          <strong>Note</strong>: This is for authentication purposes only, and no personal
-          information will be accessed or stored.
+          <Translation
+            translationKey={Localization.Frontend.AuthModal.note}
+            defaultText="<strong>Note</strong>: This is for authentication purposes only, and no personal information will be accessed or stored."
+          />
         </div>
       </Space>
     </Spin>

@@ -125,7 +125,7 @@ export const DesktopContent: FC<DesktopContentProps> = ({
       forceRender: true,
       children: (
         <div className={styles.bottomPageContentContainer}>
-          <PluginTabFrame content={tab.html} />
+          <PluginTabFrame content={tab.html} title={tab.title} />
         </div>
       ),
     });

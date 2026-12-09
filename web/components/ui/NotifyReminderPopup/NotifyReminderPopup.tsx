@@ -55,7 +55,7 @@ export const NotifyReminderPopup: FC<NotifyReminderPopupProps> = ({
     <div onClick={popupClicked} onKeyDown={popupClicked} role="menuitem" tabIndex={0}>
       <button
         type="button"
-        aria-label="Follow"
+        aria-label={t(Localization.Frontend.NotifyReminderPopup.close)}
         className={styles.closebutton}
         onClick={popupClosed}
       >

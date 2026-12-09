@@ -1,5 +1,6 @@
 import { Alert, Button, Input, Space, Spin, Collapse } from 'antd';
 import React, { FC, useEffect, useState } from 'react';
+import { useTranslation } from 'next-export-i18n';
 import dynamic from 'next/dynamic';
 import styles from './FediAuthModal.module.scss';
 import { isValidFediverseAccount } from '../../../utils/validators';
@@ -8,6 +9,8 @@ import {
   setPendingFediverseAuth,
   clearPendingFediverseAuth,
 } from '../../../utils/fediverseAuthSession';
+import { Translation } from '../../ui/Translation/Translation';
+import { Localization } from '../../../types/localization';
 
 // Lazy loaded components
 
@@ -26,6 +29,7 @@ export const FediAuthModal: FC<FediAuthModalProps> = ({
   displayName,
   accessToken,
 }) => {
+  const { t } = useTranslation();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [valid, setValid] = useState(false);
@@ -45,21 +49,22 @@ export const FediAuthModal: FC<FediAuthModalProps> = ({
   }, []);
 
   const message = !authenticated ? (
-    <span>
-      Receive a direct message on the Fediverse to link your account to{' '}
-      <strong>{displayName}</strong>, or login as a previously linked chat user.
-    </span>
+    <Translation
+      translationKey={Localization.Frontend.FediAuthModal.description}
+      vars={{ displayName }}
+      defaultText="Receive a direct message on the Fediverse to link your account to <strong>{{displayName}}</strong>, or login as a previously linked chat user."
+    />
   ) : (
-    <span>
-      <b>You are already authenticated</b>. However, you can add other domains or log in as a
-      different user.
-    </span>
+    <Translation
+      translationKey={Localization.Frontend.AuthModal.alreadyAuthenticated}
+      defaultText="<b>You are already authenticated</b>. However, you can add other domains or log in as a different user."
+    />
   );
 
   let errorMessageText = errorMessage;
   if (errorMessageText) {
     if (errorMessageText.includes('url does not support indieauth')) {
-      errorMessageText = 'The provided URL is either invalid or does not support IndieAuth.';
+      errorMessageText = t(Localization.Frontend.AuthModal.invalidIndieAuthUrl);
     }
   }
 
@@ -96,7 +101,7 @@ export const FediAuthModal: FC<FediAuthModalProps> = ({
     }
     if (!rawResponse.ok) {
       setLoading(false);
-      throw new Error('Something went wrong. Please try again.');
+      throw new Error(t(Localization.Frontend.FediAuthModal.somethingWentWrong));
     }
   };
 
@@ -142,8 +147,10 @@ export const FediAuthModal: FC<FediAuthModalProps> = ({
 
   const inputCodeStep = (
     <div>
-      Paste in the code that was sent to your Fediverse account. If you did not receive a code, make
-      sure you can accept direct messages.
+      <Translation
+        translationKey={Localization.Frontend.FediAuthModal.codeInstructions}
+        defaultText="Paste in the code that was sent to your Fediverse account. If you did not receive a code, make sure you can accept direct messages."
+      />
       <div className={styles.codeInputContainer}>
         <Input
           value={code}
@@ -158,7 +165,10 @@ export const FediAuthModal: FC<FediAuthModalProps> = ({
           disabled={code.length < 6}
           className={styles.submitButton}
         >
-          Verify Code
+          <Translation
+            translationKey={Localization.Frontend.FediAuthModal.verifyCode}
+            defaultText="Verify Code"
+          />
         </Button>
       </div>
     </div>
@@ -166,7 +176,12 @@ export const FediAuthModal: FC<FediAuthModalProps> = ({
 
   const inputAccountStep = (
     <>
-      <div>Your Fediverse Account</div>
+      <div>
+        <Translation
+          translationKey={Localization.Frontend.FediAuthModal.accountLabel}
+          defaultText="Your Fediverse Account"
+        />
+      </div>
       <Input.Search
         addonBefore="@"
         onInput={onInput}
@@ -188,7 +203,12 @@ export const FediAuthModal: FC<FediAuthModalProps> = ({
       <Space orientation="vertical">
         {message}
         {errorMessageText && (
-          <Alert message="Error" description={errorMessageText} type="error" showIcon />
+          <Alert
+            message={t(Localization.Frontend.AuthModal.error)}
+            description={errorMessageText}
+            type="error"
+            showIcon
+          />
         )}
         {verifyingCode ? inputCodeStep : inputAccountStep}
         <Collapse
@@ -196,19 +216,28 @@ export const FediAuthModal: FC<FediAuthModalProps> = ({
           items={[
             {
               key: 'header',
-              label: 'Learn more about using the Fediverse to authenticate with chat.',
+              label: (
+                <Translation
+                  translationKey={Localization.Frontend.FediAuthModal.learnMore}
+                  defaultText="Learn more about using the Fediverse to authenticate with chat."
+                />
+              ),
               children: (
                 <p>
-                  You can link your chat identity with your Fediverse identity. Next time you want
-                  to use this chat identity you can again go through the Fediverse authentication.
+                  <Translation
+                    translationKey={Localization.Frontend.FediAuthModal.explanation}
+                    defaultText="You can link your chat identity with your Fediverse identity. Next time you want to use this chat identity you can again go through the Fediverse authentication."
+                  />
                 </p>
               ),
             },
           ]}
         />
         <div>
-          <strong>Note</strong>: This is for authentication purposes only, and no personal
-          information will be accessed or stored.
+          <Translation
+            translationKey={Localization.Frontend.AuthModal.note}
+            defaultText="<strong>Note</strong>: This is for authentication purposes only, and no personal information will be accessed or stored."
+          />
         </div>
       </Space>
     </Spin>

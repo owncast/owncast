@@ -38,7 +38,7 @@ export const AuthModal: FC<AuthModalProps> = ({ open, handleClose, forceTabs }) 
 
   const indieAuthTabTitle = (
     <span className={styles.tabContent}>
-      <img className={styles.icon} src="/img/indieauth.png" alt="IndieAuth" />
+      <img className={styles.icon} src="/img/indieauth.png" alt="" />
       IndieAuth
     </span>
   );
@@ -53,7 +53,7 @@ export const AuthModal: FC<AuthModalProps> = ({ open, handleClose, forceTabs }) 
 
   const fediAuthTabTitle = (
     <span className={styles.tabContent}>
-      <img className={styles.icon} src="/img/fediverse-black.png" alt="Fediverse auth" />
+      <img className={styles.icon} src="/img/fediverse-black.png" alt="" />
       FediAuth
     </span>
   );

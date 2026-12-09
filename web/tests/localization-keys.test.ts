@@ -235,6 +235,211 @@ describe('Localization Keys Cross-Language Validation', () => {
         key: Localization.Frontend.BrowserNotifyModal.title,
         name: 'Frontend.BrowserNotifyModal.title',
       },
+      {
+        key: Localization.Frontend.AuthModal.alreadyAuthenticated,
+        name: 'Frontend.AuthModal.alreadyAuthenticated',
+      },
+      { key: Localization.Frontend.AuthModal.note, name: 'Frontend.AuthModal.note' },
+      { key: Localization.Frontend.AuthModal.error, name: 'Frontend.AuthModal.error' },
+      {
+        key: Localization.Frontend.AuthModal.invalidIndieAuthUrl,
+        name: 'Frontend.AuthModal.invalidIndieAuthUrl',
+      },
+      {
+        key: Localization.Frontend.IndieAuthModal.description,
+        name: 'Frontend.IndieAuthModal.description',
+      },
+      {
+        key: Localization.Frontend.IndieAuthModal.domainLabel,
+        name: 'Frontend.IndieAuthModal.domainLabel',
+      },
+      {
+        key: Localization.Frontend.IndieAuthModal.noRedirect,
+        name: 'Frontend.IndieAuthModal.noRedirect',
+      },
+      {
+        key: Localization.Frontend.IndieAuthModal.learnMore,
+        name: 'Frontend.IndieAuthModal.learnMore',
+      },
+      {
+        key: Localization.Frontend.IndieAuthModal.explanation,
+        name: 'Frontend.IndieAuthModal.explanation',
+      },
+      {
+        key: Localization.Frontend.IndieAuthModal.ownInstance,
+        name: 'Frontend.IndieAuthModal.ownInstance',
+      },
+      {
+        key: Localization.Frontend.FediAuthModal.description,
+        name: 'Frontend.FediAuthModal.description',
+      },
+      {
+        key: Localization.Frontend.FediAuthModal.somethingWentWrong,
+        name: 'Frontend.FediAuthModal.somethingWentWrong',
+      },
+      {
+        key: Localization.Frontend.FediAuthModal.codeInstructions,
+        name: 'Frontend.FediAuthModal.codeInstructions',
+      },
+      {
+        key: Localization.Frontend.FediAuthModal.verifyCode,
+        name: 'Frontend.FediAuthModal.verifyCode',
+      },
+      {
+        key: Localization.Frontend.FediAuthModal.accountLabel,
+        name: 'Frontend.FediAuthModal.accountLabel',
+      },
+      {
+        key: Localization.Frontend.FediAuthModal.learnMore,
+        name: 'Frontend.FediAuthModal.learnMore',
+      },
+      {
+        key: Localization.Frontend.FediAuthModal.explanation,
+        name: 'Frontend.FediAuthModal.explanation',
+      },
+      {
+        key: Localization.Frontend.ChatModeration.optionsLabel,
+        name: 'Frontend.ChatModeration.optionsLabel',
+      },
+      {
+        key: Localization.Frontend.ChatModeration.hideMessage,
+        name: 'Frontend.ChatModeration.hideMessage',
+      },
+      {
+        key: Localization.Frontend.ChatModeration.banUser,
+        name: 'Frontend.ChatModeration.banUser',
+      },
+      {
+        key: Localization.Frontend.ChatModeration.moreInfo,
+        name: 'Frontend.ChatModeration.moreInfo',
+      },
+      {
+        key: Localization.Frontend.ChatModeration.confirmHideMessage,
+        name: 'Frontend.ChatModeration.confirmHideMessage',
+      },
+      {
+        key: Localization.Frontend.ChatModeration.confirmBanUser,
+        name: 'Frontend.ChatModeration.confirmBanUser',
+      },
+      { key: Localization.Frontend.ChatModeration.color, name: 'Frontend.ChatModeration.color' },
+      {
+        key: Localization.Frontend.ChatModeration.messagesSent,
+        name: 'Frontend.ChatModeration.messagesSent',
+      },
+      { key: Localization.Frontend.ChatModeration.geo, name: 'Frontend.ChatModeration.geo' },
+      {
+        key: Localization.Frontend.ChatModeration.connectedAt,
+        name: 'Frontend.ChatModeration.connectedAt',
+      },
+      {
+        key: Localization.Frontend.ChatModeration.messagesSentAcrossClients,
+        name: 'Frontend.ChatModeration.messagesSentAcrossClients',
+      },
+      {
+        key: Localization.Frontend.ChatModeration.userCreated,
+        name: 'Frontend.ChatModeration.userCreated',
+      },
+      {
+        key: Localization.Frontend.ChatModeration.knownAs,
+        name: 'Frontend.ChatModeration.knownAs',
+      },
+      {
+        key: Localization.Frontend.ChatModeration.connectedClients,
+        name: 'Frontend.ChatModeration.connectedClients',
+      },
+      {
+        key: Localization.Frontend.ChatModeration.recentMessages,
+        name: 'Frontend.ChatModeration.recentMessages',
+      },
+      {
+        key: Localization.Frontend.ChatModeration.message,
+        name: 'Frontend.ChatModeration.message',
+      },
+      { key: Localization.Frontend.ChatModeration.sentAt, name: 'Frontend.ChatModeration.sentAt' },
+      { key: Localization.Frontend.ChatModeration.delete, name: 'Frontend.ChatModeration.delete' },
+      { key: Localization.Frontend.ComponentError.title, name: 'Frontend.ComponentError.title' },
+      {
+        key: Localization.Frontend.ComponentError.description,
+        name: 'Frontend.ComponentError.description',
+      },
+      {
+        key: Localization.Frontend.ComponentError.retryDescription,
+        name: 'Frontend.ComponentError.retryDescription',
+      },
+      {
+        key: Localization.Frontend.ComponentError.component,
+        name: 'Frontend.ComponentError.component',
+      },
+      { key: Localization.Frontend.ComponentError.retry, name: 'Frontend.ComponentError.retry' },
+      {
+        key: Localization.Frontend.ComponentError.reportError,
+        name: 'Frontend.ComponentError.reportError',
+      },
+      { key: Localization.Frontend.FatalError.title, name: 'Frontend.FatalError.title' },
+      {
+        key: Localization.Frontend.FatalError.unexpectedError,
+        name: 'Frontend.FatalError.unexpectedError',
+      },
+      {
+        key: Localization.Frontend.FatalError.serverUnreachableTitle,
+        name: 'Frontend.FatalError.serverUnreachableTitle',
+      },
+      {
+        key: Localization.Frontend.FatalError.serverUnreachable,
+        name: 'Frontend.FatalError.serverUnreachable',
+      },
+      { key: Localization.Frontend.Noscript.poweredBy, name: 'Frontend.Noscript.poweredBy' },
+      {
+        key: Localization.Frontend.Noscript.javascriptRequired,
+        name: 'Frontend.Noscript.javascriptRequired',
+      },
+      {
+        key: Localization.Frontend.Noscript.bestExperience,
+        name: 'Frontend.Noscript.bestExperience',
+      },
+      { key: Localization.Frontend.Noscript.watchTitle, name: 'Frontend.Noscript.watchTitle' },
+      {
+        key: Localization.Frontend.Noscript.watchDescription,
+        name: 'Frontend.Noscript.watchDescription',
+      },
+      { key: Localization.Frontend.Noscript.chatTitle, name: 'Frontend.Noscript.chatTitle' },
+      {
+        key: Localization.Frontend.Noscript.chatDescription,
+        name: 'Frontend.Noscript.chatDescription',
+      },
+      {
+        key: Localization.Frontend.VideoSettingsMenu.settings,
+        name: 'Frontend.VideoSettingsMenu.settings',
+      },
+      {
+        key: Localization.Frontend.VideoSettingsMenu.auto,
+        name: 'Frontend.VideoSettingsMenu.auto',
+      },
+      {
+        key: Localization.Frontend.VideoSettingsMenu.minimizeLatency,
+        name: 'Frontend.VideoSettingsMenu.minimizeLatency',
+      },
+      {
+        key: Localization.Frontend.VideoSettingsMenu.minimizeLatencyTooltip,
+        name: 'Frontend.VideoSettingsMenu.minimizeLatencyTooltip',
+      },
+      { key: Localization.Frontend.VideoSettingsMenu.on, name: 'Frontend.VideoSettingsMenu.on' },
+      { key: Localization.Frontend.VideoSettingsMenu.off, name: 'Frontend.VideoSettingsMenu.off' },
+      { key: Localization.Frontend.Chat.avatarAlt, name: 'Frontend.Chat.avatarAlt' },
+      {
+        key: Localization.Frontend.Chat.screenReaderUserMessage,
+        name: 'Frontend.Chat.screenReaderUserMessage',
+      },
+      {
+        key: Localization.Frontend.Chat.screenReaderSystemMessage,
+        name: 'Frontend.Chat.screenReaderSystemMessage',
+      },
+      {
+        key: Localization.Frontend.NotifyReminderPopup.close,
+        name: 'Frontend.NotifyReminderPopup.close',
+      },
+      { key: Localization.Frontend.loading, name: 'Frontend.loading' },
+      { key: Localization.Frontend.logoAlt, name: 'Frontend.logoAlt' },
     ];
 
     test('should verify all test keys exist in English translation file', () => {

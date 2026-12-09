@@ -86,7 +86,11 @@ export const OfflineEmbed: FC<OfflineEmbedProps> = ({
                 />
               </Button>
               <Modal
-                title={t(Localization.Frontend.FollowModal.title, { name: streamName })}
+                // t() HTML-escapes vars, and this title is plain text, so insert the name afterwards.
+                title={t(Localization.Frontend.FollowModal.title, { name: '{{name}}' }).replace(
+                  '{{name}}',
+                  streamName,
+                )}
                 open={showFollowModal}
                 handleCancel={() => setShowFollowModal(false)}
               >

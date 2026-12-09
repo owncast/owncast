@@ -1,6 +1,7 @@
 import { FC, useContext, useEffect } from 'react';
 import { atom, useAtom, useSetAtom } from 'jotai';
 import { useMachine } from '@xstate/react';
+import { useTranslation } from 'next-export-i18n';
 import { makeEmptyClientConfig, ClientConfig } from '../../interfaces/client-config.model';
 import { ClientConfigServiceContext } from '../../services/client-config-service';
 import { ChatServiceContext } from '../../services/chat-service';
@@ -28,6 +29,7 @@ import { handleConnectedClientInfoMessage } from './eventhandlers/connected-clie
 import { ServerStatusServiceContext } from '../../services/status-service';
 import { handleNameChangeEvent } from './eventhandlers/handleNameChangeEvent';
 import { DisplayableError } from '../../types/displayable-error';
+import { Localization } from '../../types/localization';
 
 const SERVER_STATUS_POLL_DURATION = 5000;
 
@@ -70,8 +72,6 @@ const ACCESS_TOKEN_KEY = 'accessToken';
 let serverStatusRefreshPoll: ReturnType<typeof setInterval>;
 let hasBeenModeratorNotified = false;
 let hasWebsocketDisconnected = false;
-
-const serverConnectivityError = `Cannot connect to the Owncast service. Please check your internet connection and verify this Owncast server is running.`;
 
 // Server status is what gets updated such as viewer count, durations,
 // stream title, online/offline state, etc.
@@ -160,6 +160,7 @@ export const visibleChatMessagesSelector = atom<ChatMessage[]>(get => {
 });
 
 export const ClientConfigStore: FC = () => {
+  const { t } = useTranslation();
   const ClientConfigService = useContext(ClientConfigServiceContext);
   const ChatService = useContext(ChatServiceContext);
   const ServerStatusService = useContext(ServerStatusServiceContext);
@@ -217,7 +218,10 @@ export const ClientConfigStore: FC = () => {
       setGlobalFatalErrorMessage(null);
       setHasLoadedConfig(true);
     } catch (error) {
-      setGlobalFatalError('Unable to reach Owncast server', serverConnectivityError);
+      setGlobalFatalError(
+        t(Localization.Frontend.FatalError.serverUnreachableTitle),
+        t(Localization.Frontend.FatalError.serverUnreachable),
+      );
       console.error(`ClientConfigService -> getConfig() ERROR: \n`, error);
     }
   };
@@ -236,7 +240,10 @@ export const ClientConfigStore: FC = () => {
       setGlobalFatalErrorMessage(null);
     } catch (error) {
       sendEvent([AppStateEvent.Fail]);
-      setGlobalFatalError('Unable to reach Owncast server', serverConnectivityError);
+      setGlobalFatalError(
+        t(Localization.Frontend.FatalError.serverUnreachableTitle),
+        t(Localization.Frontend.FatalError.serverUnreachable),
+      );
       console.error(`serverStatusState -> getStatus() ERROR: \n`, error);
     }
   };

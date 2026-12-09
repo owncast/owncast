@@ -1,6 +1,8 @@
 import { useEffect, useState, type CSSProperties, type FC, type ImgHTMLAttributes } from 'react';
+import { useTranslation } from 'next-export-i18n';
 import { CrossfadeImage } from '../../ui/CrossfadeImage/CrossfadeImage';
 import styles from './VideoPoster.module.scss';
+import { Localization } from '../../../types/localization';
 
 const REFRESH_INTERVAL = 20_000;
 
@@ -27,6 +29,7 @@ export const VideoPoster: FC<VideoPosterProps> = ({
   referrerPolicy,
   onError,
 }) => {
+  const { t } = useTranslation();
   const [src, setSrc] = useState(initialSrc);
   const [duration, setDuration] = useState('0s');
 
@@ -48,7 +51,7 @@ export const VideoPoster: FC<VideoPosterProps> = ({
 
   return (
     <div className={styles.poster}>
-      {!online && <img src={initialSrc} alt="logo" />}
+      {!online && <img src={initialSrc} alt={t(Localization.Frontend.logoAlt)} />}
 
       {online && (
         <CrossfadeImage

@@ -454,6 +454,10 @@
 			"notifyWhenLive": "Notify when live"
 		},
 		"AuthModal": {
+			"alreadyAuthenticated": "<b>You are already authenticated</b>. However, you can add other domains or log in as a different user.",
+			"error": "Error",
+			"invalidIndieAuthUrl": "The provided URL is either invalid or does not support IndieAuth.",
+			"note": "<strong>Note</strong>: This is for authentication purposes only, and no personal information will be accessed or stored.",
 			"title": "Authenticate"
 		},
 		"BrowserNotifyModal": {
@@ -484,11 +488,34 @@
 		},
 		"Chat": {
 			"authenticateToChat": "Authenticate to chat",
+			"avatarAlt": "Avatar",
 			"goToLastMessage": "Go to last message",
 			"moderatorNotification": "You are now a moderator.",
 			"nameChangeText": "is now known as",
+			"screenReaderSystemMessage": "System message: {{message}}",
+			"screenReaderUserMessage": "{{username}} said {{message}}",
 			"userJoined": "joined the chat.",
 			"userLeft": "left the chat."
+		},
+		"ChatModeration": {
+			"banUser": "Ban User",
+			"color": "Color {{color}}",
+			"confirmBanUser": "Are you sure you want to ban {{name}} from chat?",
+			"confirmHideMessage": "Are you sure you want to remove this message from {{name}}?",
+			"connectedAt": "Connected At",
+			"connectedClients": "Currently Connected Clients",
+			"delete": "Delete",
+			"geo": "Geo",
+			"hideMessage": "Hide Message",
+			"knownAs": "Known As",
+			"message": "Message",
+			"messagesSent": "Messages Sent",
+			"messagesSentAcrossClients": "Messages Sent Across Clients",
+			"moreInfo": "More Info...",
+			"optionsLabel": "Chat moderation options",
+			"recentMessages": "Recent Chat Messages",
+			"sentAt": "Sent At",
+			"userCreated": "User Created"
 		},
 		"ChatTextField": {
 			"emojiPicker": "Emoji picker",
@@ -501,11 +528,34 @@
 			"bot": "Bot",
 			"moderator": "Moderator"
 		},
+		"ComponentError": {
+			"component": "Component: {{componentName}}",
+			"description": "There was an unexpected error. It would be appreciated if you would report this so it can be fixed in the future.",
+			"reportError": "Report Error",
+			"retry": "Retry",
+			"retryDescription": "You may optionally retry, however functionality might not work as expected.",
+			"title": "Error"
+		},
 		"Content": {
 			"aboutTab": "About",
 			"featuredStreamsTab": "Featured Streams",
 			"featuredTab": "Featured",
 			"followersTab": "Followers"
+		},
+		"FatalError": {
+			"serverUnreachable": "Cannot connect to the Owncast service. Please check your internet connection and verify this Owncast server is running.",
+			"serverUnreachableTitle": "Unable to reach Owncast server",
+			"title": "Error",
+			"unexpectedError": "There was an unexpected error. Please refresh the page to retry. If this error continues please file a bug with the Owncast project:"
+		},
+		"FediAuthModal": {
+			"accountLabel": "Your Fediverse Account",
+			"codeInstructions": "Paste in the code that was sent to your Fediverse account. If you did not receive a code, make sure you can accept direct messages.",
+			"description": "Receive a direct message on the Fediverse to link your account to <strong>{{displayName}}</strong>, or login as a previously linked chat user.",
+			"explanation": "You can link your chat identity with your Fediverse identity. Next time you want to use this chat identity you can again go through the Fediverse authentication.",
+			"learnMore": "Learn more about using the Fediverse to authenticate with chat.",
+			"somethingWentWrong": "Something went wrong. Please try again.",
+			"verifyCode": "Verify Code"
 		},
 		"FollowModal": {
 			"description": "By following this stream you'll get notified on the Fediverse when it goes live. Now is a great time to",
@@ -540,6 +590,14 @@
 			"skipToOfflineMessage": "Skip to offline message",
 			"skipToPlayer": "Skip to player"
 		},
+		"IndieAuthModal": {
+			"description": "Use your own domain to authenticate <span>{{username}}</span> or login as a previously authenticated chat user using IndieAuth.",
+			"domainLabel": "Your domain",
+			"explanation": "IndieAuth allows for a completely independent and decentralized way of identifying yourself using your own domain.",
+			"learnMore": "Learn more about using IndieAuth to authenticate with chat.",
+			"noRedirect": "Auth provider did not return a redirect URL.",
+			"ownInstance": "If you run an Owncast instance, you can use that domain here. Otherwise, <a href='https://indieauth.net/#providers'>learn more about how you can support IndieAuth</a>."
+		},
 		"NameChangeModal": {
 			"authInfo": "You can also authenticate an IndieAuth or Fediverse account via the \"Authenticate\" menu.",
 			"buttonText": "Change name",
@@ -548,7 +606,17 @@
 			"overLimit": "Over limit",
 			"placeholder": "Your chat display name"
 		},
+		"Noscript": {
+			"bestExperience": "For the best experience, you should use a different browser with JavaScript support. If you have disabled JavaScript in your browser, you can re-enable it.",
+			"chatDescription": "Currently, there is no option to use the chat without JavaScript.",
+			"chatTitle": "How can I chat with the others without JavaScript?",
+			"javascriptRequired": "Owncast uses JavaScript for playing the HTTP Live Streaming (HLS) video, and its chat client. But your web browser does not seem to support JavaScript, or you have it disabled.",
+			"poweredBy": "This website is powered by <a href='https://owncast.online' rel='noopener noreferrer' target='_blank'>Owncast</a>.",
+			"watchDescription": "You can open the URL of this website in your media player (such as <a href='https://mpv.io' rel='noopener noreferrer' target='_blank'>mpv</a> or <a href='https://www.videolan.org/vlc/' rel='noopener noreferrer' target='_blank'>VLC</a>) to watch the stream.",
+			"watchTitle": "How can I watch this stream without JavaScript?"
+		},
 		"NotifyReminderPopup": {
+			"close": "Close",
 			"description": "Click and never miss future streams!",
 			"title": "Stay updated!"
 		},
@@ -579,12 +647,22 @@
 			"putChatBack": "Put chat back",
 			"showChat": "Show Chat (c)"
 		},
+		"VideoSettingsMenu": {
+			"auto": "Auto",
+			"minimizeLatency": "Minimize latency",
+			"minimizeLatencyTooltip": "Experimental: slightly speeds up playback to keep you closer to live",
+			"off": "OFF",
+			"on": "ON",
+			"settings": "Settings"
+		},
 		"chatDisabled": "Chat is disabled",
 		"chatEmbedTitle": "{{name}} Chat",
 		"chatOffline": "Chat is offline",
 		"componentError": "Error: {{message}}",
 		"helloWorld": "Hello world",
 		"lastLiveAgo": "Last live {{timeAgo}} ago",
+		"loading": "One moment...",
+		"logoAlt": "Logo",
 		"offlineBasic": "This stream is offline. Check back soon!",
 		"offlineFediverseOnly": "This stream is offline. <span class='follow-link'>Follow</span> {{fediverseAccount}} on the Fediverse to see the next time {{streamer}} goes live.",
 		"offlineNotifyAndFediverse": "This stream is offline. You can <span class='notify-link'>be notified</span> the next time {{streamer}} goes live or <span class='follow-link'>follow</span> {{fediverseAccount}} on the Fediverse.",

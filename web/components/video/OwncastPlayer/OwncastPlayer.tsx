@@ -149,6 +149,14 @@ export const OwncastPlayer: FC<OwncastPlayerProps> = ({
       videojs,
       videoQualities,
       toggleLatencyCompensator,
+      {
+        settings: t(Localization.Frontend.VideoSettingsMenu.settings),
+        auto: t(Localization.Frontend.VideoSettingsMenu.auto),
+        minimizeLatency: t(Localization.Frontend.VideoSettingsMenu.minimizeLatency),
+        minimizeLatencyTooltip: t(Localization.Frontend.VideoSettingsMenu.minimizeLatencyTooltip),
+        on: t(Localization.Frontend.VideoSettingsMenu.on),
+        off: t(Localization.Frontend.VideoSettingsMenu.off),
+      },
     );
     player.controlBar.addChild(
       menuButton,
