@@ -1105,8 +1105,8 @@ Web package: @types/prop-types@15.7.15
   Declared license: MIT
   LICENSE: SHA256 3d4ada4e04d153d74f5bc4e5e6aebd12ef20077716529c36089dc07f14fd0dcf
 
-Web package: @types/react@18.3.31
-  Source: https://registry.npmjs.org/@types/react/-/react-18.3.31.tgz
+Web package: @types/react@18.3.32
+  Source: https://registry.npmjs.org/@types/react/-/react-18.3.32.tgz
   Declared license: MIT
   LICENSE: SHA256 3d4ada4e04d153d74f5bc4e5e6aebd12ef20077716529c36089dc07f14fd0dcf
 
@@ -7817,7 +7817,7 @@ Used by: Web package: @types/hast@3.0.4 (LICENSE)
 Used by: Web package: @types/mdast@4.0.4 (LICENSE)
 Used by: Web package: @types/ms@2.1.0 (LICENSE)
 Used by: Web package: @types/prop-types@15.7.15 (LICENSE)
-Used by: Web package: @types/react@18.3.31 (LICENSE)
+Used by: Web package: @types/react@18.3.32 (LICENSE)
 Used by: Web package: @types/unist@2.0.11 (LICENSE)
 Used by: Web package: @types/unist@3.0.3 (LICENSE)
 --------------------------------------------------------------------------------
