@@ -100,7 +100,7 @@
     "@types/markdown-it": "14.2.0",
     "@types/node": "24.10.7",
     "@types/prop-types": "15.7.15",
-    "@types/react": "18.3.31",
+    "@types/react": "18.3.32",
     "@types/react-linkify": "1.0.4",
     "@types/sanitize-html": "^2.9.0",
     "@types/video.js": "^7.3.50",
