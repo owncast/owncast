@@ -44,6 +44,20 @@
 			"optionSoundOnlyLabel": "Only if sound is available",
 			"title": "Autoplay"
 		},
+		"BannedIPsTable": {
+			"columnCreated": "Created",
+			"columnIpAddress": "IP Address",
+			"columnReason": "Reason",
+			"removeBan": "Remove IP Address Ban"
+		},
+		"ClientTable": {
+			"columnConnectedTime": "Connected Time",
+			"columnDisplayName": "Display Name",
+			"columnLocation": "Location",
+			"columnMessagesSent": "Messages sent",
+			"columnUserAgent": "User Agent",
+			"searchPlaceholder": "Search display names..."
+		},
 		"EditFavicon": {
 			"label": "Favicon",
 			"resetButton": "Reset",
@@ -400,10 +414,27 @@
 			"variantsUpdated": "Variants updated",
 			"videoCodecUpdated": "Video codec updated."
 		},
+		"UserTable": {
+			"anonymous": "Anonymous",
+			"authenticatedWith": "Authenticated with {{provider}}",
+			"columnAuthentication": "Authentication",
+			"columnCreated": "Created",
+			"columnDisplayName": "Display Name",
+			"columnStatus": "Status",
+			"filterActive": "Active",
+			"filterAll": "All",
+			"filterBots": "Bots",
+			"tagActive": "Active",
+			"tagAuthenticated": "Authenticated",
+			"tagBanned": "Banned",
+			"tagBot": "Bot",
+			"tagModerator": "Moderator"
+		},
 		"Users": {
-			"pageDescription": "Everyone known to your server: chat viewers, authenticated and plugin-created users, and API integrations. Change moderator access, ban, or permanently remove users.",
 			"banReason": "Ban reason",
-			"pageTitle": "Users"
+			"pageDescription": "Everyone known to your server: chat viewers, authenticated and plugin-created users, and API integrations. Change moderator access, ban, or permanently remove users.",
+			"pageTitle": "Users",
+			"searchPlaceholder": "Search by display name"
 		},
 		"VideoVariantForm": {
 			"bitrateDisabledPassthrough": "Bitrate selection is disabled when Video Passthrough is enabled.",

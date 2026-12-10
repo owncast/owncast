@@ -25,9 +25,9 @@ const PAGE_SIZE = 25;
 const LIVE_FETCH_INTERVAL = 10 * 1000; // 10 sec
 
 const STATUS_OPTIONS = [
-  { value: 'all', label: 'All' },
-  { value: 'active', label: 'Active' },
-  { value: 'bots', label: 'Bots' },
+  { value: 'all', labelKey: Localization.Admin.UserTable.filterAll },
+  { value: 'active', labelKey: Localization.Admin.UserTable.filterActive },
+  { value: 'bots', labelKey: Localization.Admin.UserTable.filterBots },
 ];
 
 export default function UsersAdmin() {
@@ -144,31 +144,41 @@ export default function UsersAdmin() {
 
   const columns: ColumnsType<User> = [
     {
-      title: 'Display Name',
+      title: t(Localization.Admin.UserTable.columnDisplayName),
       dataIndex: 'displayName',
       key: 'displayName',
       render: (displayName: string) => <span className="display-name">{displayName}</span>,
     },
     {
-      title: 'Status',
+      title: t(Localization.Admin.UserTable.columnStatus),
       key: 'status',
       render: (_, user) => (
         <Space size={[0, 4]} wrap>
-          {user.disabledAt ? <Tag color="red">Banned</Tag> : <Tag color="green">Active</Tag>}
-          {user.scopes?.includes('MODERATOR') && <Tag color="blue">Moderator</Tag>}
-          {user.isBot && <Tag>Bot</Tag>}
+          {user.disabledAt ? (
+            <Tag color="red">{t(Localization.Admin.UserTable.tagBanned)}</Tag>
+          ) : (
+            <Tag color="green">{t(Localization.Admin.UserTable.tagActive)}</Tag>
+          )}
+          {user.scopes?.includes('MODERATOR') && (
+            <Tag color="blue">{t(Localization.Admin.UserTable.tagModerator)}</Tag>
+          )}
+          {user.isBot && <Tag>{t(Localization.Admin.UserTable.tagBot)}</Tag>}
         </Space>
       ),
     },
     {
-      title: 'Authentication',
+      title: t(Localization.Admin.UserTable.columnAuthentication),
       key: 'authentication',
       render: (_, user) => {
         if (user.authProviders?.length) {
           return (
             <Space size={[0, 4]} wrap>
               {user.authProviders.map(provider => (
-                <Tag color="gold" key={provider} title={`Authenticated with ${provider}`}>
+                <Tag
+                  color="gold"
+                  key={provider}
+                  title={t(Localization.Admin.UserTable.authenticatedWith, { provider })}
+                >
                   {provider}
                 </Tag>
               ))}
@@ -176,13 +186,17 @@ export default function UsersAdmin() {
           );
         }
         if (user.authenticated) {
-          return <Tag color="gold">Authenticated</Tag>;
+          return <Tag color="gold">{t(Localization.Admin.UserTable.tagAuthenticated)}</Tag>;
         }
-        return <Typography.Text type="secondary">Anonymous</Typography.Text>;
+        return (
+          <Typography.Text type="secondary">
+            {t(Localization.Admin.UserTable.anonymous)}
+          </Typography.Text>
+        );
       },
     },
     {
-      title: 'Created',
+      title: t(Localization.Admin.UserTable.columnCreated),
       dataIndex: 'createdAt',
       key: 'createdAt',
       render: (date: Date) => formatDateOnly(date),
@@ -235,7 +249,7 @@ export default function UsersAdmin() {
 
       <Space style={{ marginBottom: 16 }} wrap>
         <Input.Search
-          placeholder="Search by display name"
+          placeholder={t(Localization.Admin.Users.searchPlaceholder)}
           allowClear
           enterButton
           onSearch={value => {
@@ -250,7 +264,7 @@ export default function UsersAdmin() {
             setCurrentPage(1);
             setStatus(value);
           }}
-          options={STATUS_OPTIONS}
+          options={STATUS_OPTIONS.map(({ value, labelKey }) => ({ value, label: t(labelKey) }))}
           style={{ width: 160 }}
         />
       </Space>
