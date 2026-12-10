@@ -825,10 +825,10 @@ Web package: @marijn/find-cluster-break@1.0.3
   Declared license: MIT
   LICENSE: SHA256 9360b00fdd091f05c783b568bdd46c679c41b72415599252de98949462ea1acb
 
-Web package: @next/bundle-analyzer@16.2.10
-  Source: https://registry.npmjs.org/@next/bundle-analyzer/-/bundle-analyzer-16.2.10.tgz
+Web package: @next/bundle-analyzer@16.5.0
+  Source: https://registry.npmjs.org/@next/bundle-analyzer/-/bundle-analyzer-16.5.0.tgz
   Declared license: MIT
-  LICENSE TEXT NOT FOUND: The package contains no root license text. package.json declares: MIT.
+  license.md: SHA256 ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224
 
 Web package: @next/env@16.2.10
   Source: https://registry.npmjs.org/@next/env/-/env-16.2.10.tgz
@@ -14933,6 +14933,7 @@ SOFTWARE.
 
 ================================================================================
 SHA256: ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224
+Used by: Web package: @next/bundle-analyzer@16.5.0 (license.md)
 Used by: Web package: next@16.2.10 (license.md)
 --------------------------------------------------------------------------------
 The MIT License (MIT)
