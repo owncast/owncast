@@ -2,7 +2,9 @@ import { intervalToDuration, formatDistanceToNow, formatDuration } from 'date-fn
 import { FC, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import classNames from 'classnames';
+import { useTranslation } from 'next-export-i18n';
 import styles from './Statusbar.module.scss';
+import { Localization } from '../../../types/localization';
 
 // Lazy loaded components
 const EyeFilled = dynamic(() => import('@ant-design/icons/EyeFilled'), {
@@ -44,6 +46,7 @@ export const Statusbar: FC<StatusbarProps> = ({
   viewerCount,
   className,
 }) => {
+  const { t } = useTranslation();
   const [, setNow] = useState(new Date());
 
   // Set a timer to update the status bar.
@@ -54,11 +57,13 @@ export const Statusbar: FC<StatusbarProps> = ({
     };
   }, []);
 
+  // shortcut: date-fns formats the duration and time-ago parts in English.
+  // Pass a date-fns locale here once one is loaded per active language.
   let onlineMessage = '';
   let rightSideMessage: any;
   if (online && lastConnectTime) {
     const duration = makeDurationString(new Date(lastConnectTime));
-    onlineMessage = `Live for  ${duration}`;
+    onlineMessage = t(Localization.Frontend.Statusbar.liveFor, { duration });
     rightSideMessage = viewerCount > 0 && (
       <>
         <span className={styles.viewerIcon}>
@@ -68,9 +73,11 @@ export const Statusbar: FC<StatusbarProps> = ({
       </>
     );
   } else if (!online) {
-    onlineMessage = 'Offline';
+    onlineMessage = t(Localization.Frontend.Statusbar.offline);
     if (lastDisconnectTime) {
-      rightSideMessage = `Last live ${formatDistanceToNow(new Date(lastDisconnectTime))} ago.`;
+      rightSideMessage = t(Localization.Frontend.lastLiveAgo, {
+        timeAgo: formatDistanceToNow(new Date(lastDisconnectTime)),
+      });
     }
   }
 

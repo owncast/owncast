@@ -3,6 +3,7 @@ import dynamic from 'next/dynamic';
 import { useTranslation } from 'next-export-i18n';
 import styles from './NotifyReminderPopup.module.scss';
 import { Popover } from '../Popover/Popover';
+import { Localization } from '../../../types/localization';
 
 // Lazy loaded components
 
@@ -35,7 +36,9 @@ export const NotifyReminderPopup: FC<NotifyReminderPopupProps> = ({
     setMounted(true);
   }, []);
 
-  const title = <div className={styles.title}>{t('Stay updated!')}</div>;
+  const title = (
+    <div className={styles.title}>{t(Localization.Frontend.NotifyReminderPopup.title)}</div>
+  );
 
   const popupClicked = e => {
     e.stopPropagation();
@@ -52,13 +55,15 @@ export const NotifyReminderPopup: FC<NotifyReminderPopupProps> = ({
     <div onClick={popupClicked} onKeyDown={popupClicked} role="menuitem" tabIndex={0}>
       <button
         type="button"
-        aria-label="Follow"
+        aria-label={t(Localization.Frontend.NotifyReminderPopup.close)}
         className={styles.closebutton}
         onClick={popupClosed}
       >
         <CloseOutlined />
       </button>
-      <div className={styles.contentbutton}>{t('Click and never miss future streams!')}</div>
+      <div className={styles.contentbutton}>
+        {t(Localization.Frontend.NotifyReminderPopup.description)}
+      </div>
     </div>
   );
 

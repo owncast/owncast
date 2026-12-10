@@ -2,8 +2,10 @@ import { Avatar, Col, Row } from 'antd';
 import dynamic from 'next/dynamic';
 import { FC } from 'react';
 import cn from 'classnames';
+import { useTranslation } from 'next-export-i18n';
 import { ChatSocialMessage as ChatMessage } from '../../../interfaces/chat-social-message.model';
 import styles from './ChatSocialMessage.module.scss';
+import { Localization } from '../../../types/localization';
 
 const FollowIcon = dynamic(() => import('./follow.svg'), {
   ssr: false,
@@ -20,6 +22,7 @@ export interface ChatSocialMessageProps {
 }
 
 export const ChatSocialMessage: FC<ChatSocialMessageProps> = ({ message }) => {
+  const { t } = useTranslation();
   const { body, title, image, link, type } = message;
 
   let Icon;
@@ -44,7 +47,12 @@ export const ChatSocialMessage: FC<ChatSocialMessageProps> = ({ message }) => {
         <a href={link} target="_blank" rel="noreferrer">
           <Row wrap={false}>
             <Col span={6} className={styles.avatarColumn}>
-              <Avatar src={image} alt="Avatar" className={styles.avatar} size="large">
+              <Avatar
+                src={image}
+                alt={t(Localization.Frontend.Chat.avatarAlt)}
+                className={styles.avatar}
+                size="large"
+              >
                 {title.charAt(0).toUpperCase()}
               </Avatar>
 

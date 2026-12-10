@@ -1,13 +1,16 @@
 import { Button, Col, Collapse, Row, Spin, Table, Tag } from 'antd';
-import { FC, useEffect, useState } from 'react';
+import { FC, ReactNode, useEffect, useState } from 'react';
 import { format } from 'date-fns';
 import { ColumnsType } from 'antd/lib/table';
 import dynamic from 'next/dynamic';
 import { ErrorBoundary, getErrorMessage } from 'react-error-boundary';
+import { useTranslation } from 'next-export-i18n';
 import ChatModeration from '../../../services/moderation-service';
 import styles from './ChatModerationDetailsModal.module.scss';
 import { formatUAstring } from '../../../utils/format';
 import { ComponentError } from '../../ui/ComponentError/ComponentError';
+import { Translation } from '../../ui/Translation/Translation';
+import { Localization } from '../../../types/localization';
 
 const { Panel } = Collapse;
 
@@ -62,7 +65,7 @@ const removeMessage = async (messageId: string, accessToken: string) => {
   }
 };
 
-const ValueRow = ({ label, value }: { label: string; value: string }) => (
+const ValueRow = ({ label, value }: { label: ReactNode; value: string }) => (
   <Row justify="space-around" align="middle">
     <Col span={12}>{label}</Col>
     <Col span={12}>{value}</Col>
@@ -75,9 +78,35 @@ const ConnectedClient = ({ client }: { client: Client }) => {
 
   return (
     <div>
-      <ValueRow label="Messages Sent" value={messageCount.toString()} />
-      {geo !== 'N/A' && <ValueRow label="Geo" value={geo} />}
-      <ValueRow label="Connected At" value={connectedAtDate} />
+      <ValueRow
+        label={
+          <Translation
+            translationKey={Localization.Frontend.ChatModeration.messagesSent}
+            defaultText="Messages Sent"
+          />
+        }
+        value={messageCount.toString()}
+      />
+      {geo !== 'N/A' && (
+        <ValueRow
+          label={
+            <Translation
+              translationKey={Localization.Frontend.ChatModeration.geo}
+              defaultText="Geo"
+            />
+          }
+          value={geo}
+        />
+      )}
+      <ValueRow
+        label={
+          <Translation
+            translationKey={Localization.Frontend.ChatModeration.connectedAt}
+            defaultText="Connected At"
+          />
+        }
+        value={connectedAtDate}
+      />
     </div>
   );
 };
@@ -86,7 +115,11 @@ const UserColorBlock = ({ color }) => {
   const bg = `var(--theme-color-users-${color})`;
   return (
     <div className={styles.colorBlock} style={{ backgroundColor: bg }}>
-      Color {color}
+      <Translation
+        translationKey={Localization.Frontend.ChatModeration.color}
+        vars={{ color }}
+        defaultText="Color {{color}}"
+      />
     </div>
   );
 };
@@ -95,6 +128,7 @@ export const ChatModerationDetailsModal: FC<ChatModerationDetailsModalProps> = (
   userId,
   accessToken,
 }) => {
+  const { t } = useTranslation();
   const [userDetails, setUserDetails] = useState<UserDetails | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -126,18 +160,18 @@ export const ChatModerationDetailsModal: FC<ChatModerationDetailsModalProps> = (
 
   const chatMessageColumns: ColumnsType<Message> = [
     {
-      title: 'Message',
+      title: t(Localization.Frontend.ChatModeration.message),
       dataIndex: 'body',
       key: 'body',
     },
     {
-      title: 'Sent At',
+      title: t(Localization.Frontend.ChatModeration.sentAt),
       dataIndex: 'timestamp',
       key: 'timestamp',
       render: timestamp => format(new Date(timestamp), 'PP pp'),
     },
     {
-      title: 'Delete',
+      title: t(Localization.Frontend.ChatModeration.delete),
       key: 'delete',
       render: (_text, record) => (
         <Button
@@ -165,13 +199,25 @@ export const ChatModerationDetailsModal: FC<ChatModerationDetailsModalProps> = (
         {scopes?.map(scope => (
           <Tag key={scope}>{scope}</Tag>
         ))}
-        {authenticated && <Tag>Authenticated</Tag>}
-        {isBot && <Tag>Bot</Tag>}
-        <ValueRow label="Messages Sent Across Clients" value={totalMessagesSent.toString()} />
-        <ValueRow label="User Created" value={createdAtDate} />
-        <ValueRow label="Known As" value={previousNames.join(',')} />
+        {authenticated && <Tag>{t(Localization.Frontend.ChatUserBadge.authenticated)}</Tag>}
+        {isBot && <Tag>{t(Localization.Frontend.ChatUserBadge.bot)}</Tag>}
+        <ValueRow
+          label={t(Localization.Frontend.ChatModeration.messagesSentAcrossClients)}
+          value={totalMessagesSent.toString()}
+        />
+        <ValueRow
+          label={t(Localization.Frontend.ChatModeration.userCreated)}
+          value={createdAtDate}
+        />
+        <ValueRow
+          label={t(Localization.Frontend.ChatModeration.knownAs)}
+          value={previousNames.join(',')}
+        />
         <Collapse accordion>
-          <Panel header="Currently Connected Clients" key="connected-clients">
+          <Panel
+            header={t(Localization.Frontend.ChatModeration.connectedClients)}
+            key="connected-clients"
+          >
             <Collapse accordion>
               {connectedClients.map(client => (
                 <Panel header={formatUAstring(client.userAgent)} key={client.id}>
@@ -181,7 +227,10 @@ export const ChatModerationDetailsModal: FC<ChatModerationDetailsModalProps> = (
             </Collapse>
           </Panel>
           <Collapse accordion>
-            <Panel header="Recent Chat Messages" key="chat-messages">
+            <Panel
+              header={t(Localization.Frontend.ChatModeration.recentMessages)}
+              key="chat-messages"
+            >
               <Table
                 size="small"
                 pagination={null}

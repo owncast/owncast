@@ -1,5 +1,6 @@
 import { Alert, Button } from 'antd';
 import { FC } from 'react';
+import { useTranslation } from 'next-export-i18n';
 import Translation from '../Translation/Translation';
 import { Localization } from '../../../types/localization';
 
@@ -30,11 +31,18 @@ const ErrorContent = ({
 }) => (
   <div>
     <p>
-      There was an unexpected error. It would be appreciated if you would report this so it can be
-      fixed in the future.
+      <Translation
+        translationKey={Localization.Frontend.ComponentError.description}
+        defaultText="There was an unexpected error. It would be appreciated if you would report this so it can be fixed in the future."
+      />
     </p>
     {!!canRetry && (
-      <p>You may optionally retry, however functionality might not work as expected.</p>
+      <p>
+        <Translation
+          translationKey={Localization.Frontend.ComponentError.retryDescription}
+          defaultText="You may optionally retry, however functionality might not work as expected."
+        />
+      </p>
     )}
     <code>
       <div>
@@ -46,7 +54,13 @@ const ErrorContent = ({
           />
         )}
       </div>
-      <div>Component: {componentName}</div>
+      <div>
+        <Translation
+          translationKey={Localization.Frontend.ComponentError.component}
+          vars={{ componentName }}
+          defaultText="Component: {{componentName}}"
+        />
+      </div>
       <div>{details && details}</div>
     </code>
   </div>
@@ -57,28 +71,31 @@ export const ComponentError: FC<ComponentErrorProps> = ({
   componentName,
   details,
   retryFunction,
-}: ComponentErrorProps) => (
-  <Alert
-    message="Error"
-    showIcon
-    description=<ErrorContent
-      message={message}
-      details={details}
-      componentName={componentName}
-      canRetry={!!retryFunction}
-    />
-    type="error"
-    action={
-      <>
-        {retryFunction && (
-          <Button ghost size="small" onClick={retryFunction}>
-            Retry
+}: ComponentErrorProps) => {
+  const { t } = useTranslation();
+  return (
+    <Alert
+      message={t(Localization.Frontend.ComponentError.title)}
+      showIcon
+      description=<ErrorContent
+        message={message}
+        details={details}
+        componentName={componentName}
+        canRetry={!!retryFunction}
+      />
+      type="error"
+      action={
+        <>
+          {retryFunction && (
+            <Button ghost size="small" onClick={retryFunction}>
+              {t(Localization.Frontend.ComponentError.retry)}
+            </Button>
+          )}
+          <Button ghost size="small" danger onClick={openBugReport}>
+            {t(Localization.Frontend.ComponentError.reportError)}
           </Button>
-        )}
-        <Button ghost size="small" danger onClick={openBugReport}>
-          Report Error
-        </Button>
-      </>
-    }
-  />
-);
+        </>
+      }
+    />
+  );
+};

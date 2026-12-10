@@ -11,11 +11,11 @@ export const Localization = {
     // Chat interface
     chatEmbedTitle: 'Frontend.chatEmbedTitle',
     chatOffline: 'Chat is offline',
-    chatDisabled: 'Chat is disabled',
+    chatDisabled: 'Frontend.chatDisabled',
     chatWillBeAvailable: 'Chat will be available when the stream is live',
 
     // Stream information and statistics
-    lastLiveAgo: 'Last live {{timeAgo}} ago',
+    lastLiveAgo: 'Frontend.lastLiveAgo',
     currentViewers: 'Current viewers',
     maxViewers: 'Max viewers this stream',
     noStreamActive: 'No stream is active',
@@ -79,6 +79,172 @@ export const Localization = {
       learnMoreAboutNotifications: 'Frontend.BrowserNotifyModal.learnMoreAboutNotifications',
       errorTitle: 'Frontend.BrowserNotifyModal.errorTitle',
       errorMessage: 'Frontend.BrowserNotifyModal.errorMessage',
+      title: 'Frontend.BrowserNotifyModal.title',
+    },
+
+    // User menu in the header
+    UserDropdown: {
+      changeName: 'Frontend.UserDropdown.changeName',
+      authenticate: 'Frontend.UserDropdown.authenticate',
+      hideChat: 'Frontend.UserDropdown.hideChat',
+      showChat: 'Frontend.UserDropdown.showChat',
+      popOutChat: 'Frontend.UserDropdown.popOutChat',
+      putChatBack: 'Frontend.UserDropdown.putChatBack',
+      changeNameModalTitle: 'Frontend.UserDropdown.changeNameModalTitle',
+    },
+
+    // Chat input field
+    ChatTextField: {
+      placeholder: 'Frontend.ChatTextField.placeholder',
+      inputLabel: 'Frontend.ChatTextField.inputLabel',
+      emojiPicker: 'Frontend.ChatTextField.emojiPicker',
+      sendMessage: 'Frontend.ChatTextField.sendMessage',
+    },
+
+    // Badges shown next to chat user names
+    ChatUserBadge: {
+      authenticated: 'Frontend.ChatUserBadge.authenticated',
+      moderator: 'Frontend.ChatUserBadge.moderator',
+      bot: 'Frontend.ChatUserBadge.bot',
+    },
+
+    // Status bar below the player
+    Statusbar: {
+      liveFor: 'Frontend.Statusbar.liveFor',
+      offline: 'Frontend.Statusbar.offline',
+    },
+
+    // Tabs below the player
+    Content: {
+      aboutTab: 'Frontend.Content.aboutTab',
+      followersTab: 'Frontend.Content.followersTab',
+      featuredStreamsTab: 'Frontend.Content.featuredStreamsTab',
+      featuredTab: 'Frontend.Content.featuredTab',
+    },
+
+    // Follow and notify buttons
+    ActionButtons: {
+      follow: 'Frontend.ActionButtons.follow',
+      notify: 'Frontend.ActionButtons.notify',
+      followThisStream: 'Frontend.ActionButtons.followThisStream',
+      notifyWhenLive: 'Frontend.ActionButtons.notifyWhenLive',
+    },
+
+    // Popup reminding viewers to follow or get notified
+    NotifyReminderPopup: {
+      title: 'Frontend.NotifyReminderPopup.title',
+      description: 'Frontend.NotifyReminderPopup.description',
+      close: 'Frontend.NotifyReminderPopup.close',
+    },
+
+    // Followers tab when there are no followers yet
+    FollowerCollection: {
+      noFollowersTitle: 'Frontend.FollowerCollection.noFollowersTitle',
+      noFollowersFediverse: 'Frontend.FollowerCollection.noFollowersFediverse',
+      noFollowersBenefits: 'Frontend.FollowerCollection.noFollowersBenefits',
+      thisServer: 'Frontend.FollowerCollection.thisServer',
+      thisServerLowercase: 'Frontend.FollowerCollection.thisServerLowercase',
+    },
+
+    // Authentication modal
+    AuthModal: {
+      title: 'Frontend.AuthModal.title',
+      alreadyAuthenticated: 'Frontend.AuthModal.alreadyAuthenticated',
+      note: 'Frontend.AuthModal.note',
+      error: 'Frontend.AuthModal.error',
+      invalidIndieAuthUrl: 'Frontend.AuthModal.invalidIndieAuthUrl',
+    },
+
+    // IndieAuth tab of the authentication modal
+    IndieAuthModal: {
+      description: 'Frontend.IndieAuthModal.description',
+      domainLabel: 'Frontend.IndieAuthModal.domainLabel',
+      noRedirect: 'Frontend.IndieAuthModal.noRedirect',
+      learnMore: 'Frontend.IndieAuthModal.learnMore',
+      explanation: 'Frontend.IndieAuthModal.explanation',
+      ownInstance: 'Frontend.IndieAuthModal.ownInstance',
+    },
+
+    // Fediverse tab of the authentication modal
+    FediAuthModal: {
+      description: 'Frontend.FediAuthModal.description',
+      somethingWentWrong: 'Frontend.FediAuthModal.somethingWentWrong',
+      codeInstructions: 'Frontend.FediAuthModal.codeInstructions',
+      verifyCode: 'Frontend.FediAuthModal.verifyCode',
+      accountLabel: 'Frontend.FediAuthModal.accountLabel',
+      learnMore: 'Frontend.FediAuthModal.learnMore',
+      explanation: 'Frontend.FediAuthModal.explanation',
+    },
+
+    // Chat moderation menu and user details modal
+    ChatModeration: {
+      optionsLabel: 'Frontend.ChatModeration.optionsLabel',
+      hideMessage: 'Frontend.ChatModeration.hideMessage',
+      banUser: 'Frontend.ChatModeration.banUser',
+      moreInfo: 'Frontend.ChatModeration.moreInfo',
+      confirmHideMessage: 'Frontend.ChatModeration.confirmHideMessage',
+      confirmBanUser: 'Frontend.ChatModeration.confirmBanUser',
+      color: 'Frontend.ChatModeration.color',
+      messagesSent: 'Frontend.ChatModeration.messagesSent',
+      geo: 'Frontend.ChatModeration.geo',
+      connectedAt: 'Frontend.ChatModeration.connectedAt',
+      messagesSentAcrossClients: 'Frontend.ChatModeration.messagesSentAcrossClients',
+      userCreated: 'Frontend.ChatModeration.userCreated',
+      knownAs: 'Frontend.ChatModeration.knownAs',
+      connectedClients: 'Frontend.ChatModeration.connectedClients',
+      recentMessages: 'Frontend.ChatModeration.recentMessages',
+      message: 'Frontend.ChatModeration.message',
+      sentAt: 'Frontend.ChatModeration.sentAt',
+      delete: 'Frontend.ChatModeration.delete',
+    },
+
+    // Error shown when a component fails to render
+    ComponentError: {
+      title: 'Frontend.ComponentError.title',
+      description: 'Frontend.ComponentError.description',
+      retryDescription: 'Frontend.ComponentError.retryDescription',
+      component: 'Frontend.ComponentError.component',
+      retry: 'Frontend.ComponentError.retry',
+      reportError: 'Frontend.ComponentError.reportError',
+    },
+
+    // Full-page error modal
+    FatalError: {
+      title: 'Frontend.FatalError.title',
+      unexpectedError: 'Frontend.FatalError.unexpectedError',
+      serverUnreachableTitle: 'Frontend.FatalError.serverUnreachableTitle',
+      serverUnreachable: 'Frontend.FatalError.serverUnreachable',
+    },
+
+    // Page shown to browsers without JavaScript
+    Noscript: {
+      poweredBy: 'Frontend.Noscript.poweredBy',
+      javascriptRequired: 'Frontend.Noscript.javascriptRequired',
+      bestExperience: 'Frontend.Noscript.bestExperience',
+      watchTitle: 'Frontend.Noscript.watchTitle',
+      watchDescription: 'Frontend.Noscript.watchDescription',
+      chatTitle: 'Frontend.Noscript.chatTitle',
+      chatDescription: 'Frontend.Noscript.chatDescription',
+    },
+
+    // Settings menu in the video player control bar
+    VideoSettingsMenu: {
+      settings: 'Frontend.VideoSettingsMenu.settings',
+      auto: 'Frontend.VideoSettingsMenu.auto',
+      minimizeLatency: 'Frontend.VideoSettingsMenu.minimizeLatency',
+      minimizeLatencyTooltip: 'Frontend.VideoSettingsMenu.minimizeLatencyTooltip',
+      on: 'Frontend.VideoSettingsMenu.on',
+      off: 'Frontend.VideoSettingsMenu.off',
+    },
+
+    // Small labels and alternative texts
+    loading: 'Frontend.loading',
+    logoAlt: 'Frontend.logoAlt',
+
+    // Embedded player when the stream is offline
+    OfflineEmbed: {
+      notLive: 'Frontend.OfflineEmbed.notLive',
+      followServer: 'Frontend.OfflineEmbed.followServer',
     },
 
     // Name change modal - organized by component
@@ -125,6 +291,10 @@ export const Localization = {
       nameChangeText: 'Frontend.Chat.nameChangeText',
       moderatorNotification: 'Frontend.Chat.moderatorNotification',
       authenticateToChat: 'Frontend.Chat.authenticateToChat',
+      goToLastMessage: 'Frontend.Chat.goToLastMessage',
+      avatarAlt: 'Frontend.Chat.avatarAlt',
+      screenReaderUserMessage: 'Frontend.Chat.screenReaderUserMessage',
+      screenReaderSystemMessage: 'Frontend.Chat.screenReaderSystemMessage',
     },
 
     // Follow modal component
@@ -139,6 +309,7 @@ export const Localization = {
       followButton: 'Frontend.FollowModal.followButton',
       followError: 'Frontend.FollowModal.followError',
       unableToFollow: 'Frontend.FollowModal.unableToFollow',
+      title: 'Frontend.FollowModal.title',
     },
 
     // Offline banner messages
