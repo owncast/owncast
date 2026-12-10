@@ -35,34 +35,54 @@ const DeleteOutlined = dynamic(() => import('@ant-design/icons/DeleteOutlined'),
 });
 
 const availableEvents = {
-  CHAT: { name: 'Chat messages', description: 'When a user sends a chat message', color: 'purple' },
-  USER_JOINED: { name: 'User joined', description: 'When a user joins the chat', color: 'green' },
-  USER_PARTED: { name: 'User parted', description: 'When a user leaves the chat', color: 'green' },
+  CHAT: {
+    name: Localization.Admin.Webhooks.chatMessages,
+    description: Localization.Admin.Webhooks.chatMessagesDescription,
+    color: 'purple',
+  },
+  USER_JOINED: {
+    name: Localization.Admin.Webhooks.userJoined,
+    description: Localization.Admin.Webhooks.userJoinedDescription,
+    color: 'green',
+  },
+  USER_PARTED: {
+    name: Localization.Admin.Webhooks.userParted,
+    description: Localization.Admin.Webhooks.userPartedDescription,
+    color: 'green',
+  },
   FEDIVERSE_ENGAGEMENT_FOLLOW: {
-    name: 'New follower',
-    description: 'When a user follows the stream',
+    name: Localization.Admin.Webhooks.newFollower,
+    description: Localization.Admin.Webhooks.newFollowerDescription,
     color: 'green',
   },
   NAME_CHANGE: {
-    name: 'User name changed',
-    description: 'When a user changes their name',
+    name: Localization.Admin.Webhooks.userNameChanged,
+    description: Localization.Admin.Webhooks.userNameChangedDescription,
     color: 'blue',
   },
   'VISIBILITY-UPDATE': {
-    name: 'Message visibility changed',
-    description: 'When a message visibility changes, likely due to moderation',
+    name: Localization.Admin.Webhooks.messageVisibilityChanged,
+    description: Localization.Admin.Webhooks.messageVisibilityChangedDescription,
     color: 'red',
   },
-  STREAM_STARTED: { name: 'Stream started', description: 'When a stream starts', color: 'orange' },
-  STREAM_STOPPED: { name: 'Stream stopped', description: 'When a stream stops', color: 'cyan' },
+  STREAM_STARTED: {
+    name: Localization.Admin.Webhooks.streamStarted,
+    description: Localization.Admin.Webhooks.streamStartedDescription,
+    color: 'orange',
+  },
+  STREAM_STOPPED: {
+    name: Localization.Admin.Webhooks.streamStopped,
+    description: Localization.Admin.Webhooks.streamStoppedDescription,
+    color: 'cyan',
+  },
   STREAM_TITLE_UPDATED: {
-    name: 'Stream title updated',
-    description: 'When a stream title is changed',
+    name: Localization.Admin.Webhooks.streamTitleUpdated,
+    description: Localization.Admin.Webhooks.streamTitleUpdatedDescription,
     color: 'yellow',
   },
 };
 
-function convertEventStringToTag(eventString: string) {
+function convertEventStringToTag(eventString: string, t: (key: string) => string) {
   if (!eventString || !availableEvents[eventString]) {
     return null;
   }
@@ -70,8 +90,8 @@ function convertEventStringToTag(eventString: string) {
   const event = availableEvents[eventString];
 
   return (
-    <Tooltip key={eventString} title={event.description}>
-      <Tag color={event.color}>{event.name}</Tag>
+    <Tooltip key={eventString} title={t(event.description)}>
+      <Tag color={event.color}>{t(event.name)}</Tag>
     </Tooltip>
   );
 }
@@ -105,7 +125,7 @@ const NewWebhookModal = (props: Props) => {
 
   const events = Object.keys(availableEvents).map(key => ({
     value: key,
-    label: availableEvents[key].description,
+    label: t(availableEvents[key].description),
   }));
 
   function onChange(checkedValues) {
@@ -191,6 +211,7 @@ const NewWebhookModal = (props: Props) => {
 };
 
 const Webhooks = () => {
+  const { t } = useTranslation();
   const [webhooks, setWebhooks] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showSecretMap, setShowSecretMap] = useState({});
@@ -264,12 +285,12 @@ const Webhooks = () => {
       ),
     },
     {
-      title: 'URL',
+      title: t(Localization.Admin.Webhooks.columnUrl),
       dataIndex: 'url',
       key: 'url',
     },
     {
-      title: 'Events',
+      title: t(Localization.Admin.Webhooks.columnEvents),
       dataIndex: 'events',
       key: 'events',
       render: events => (
@@ -277,14 +298,14 @@ const Webhooks = () => {
           {
             // eslint-disable-next-line arrow-body-style
             events.map(event => {
-              return convertEventStringToTag(event);
+              return convertEventStringToTag(event, t);
             })
           }
         </>
       ),
     },
     {
-      title: 'Webhook Secret',
+      title: t(Localization.Admin.Webhooks.columnSecret),
       dataIndex: 'secret',
       onCell: () => ({
         style: { minWidth: 200 },
@@ -295,7 +316,7 @@ const Webhooks = () => {
           <Paragraph
             copyable={{
               text: secret,
-              onCopy: () => message.success('Copied to clipboard'),
+              onCopy: () => message.success(t(Localization.Admin.Webhooks.copiedToClipboard)),
             }}
           >
             {showSecretMap[secret] ? secret : '**********'}
@@ -314,22 +335,14 @@ const Webhooks = () => {
 
   return (
     <div>
-      <Title>Webhooks</Title>
+      <Title>
+        <Translation translationKey={Localization.Admin.Webhooks.title} />
+      </Title>
       <Paragraph>
-        A webhook is a callback made to an external API in response to an event that takes place
-        within Owncast. This can be used to build chat bots or sending automatic notifications that
-        you&apos;ve started streaming.
+        <Translation translationKey={Localization.Admin.Webhooks.description} />
       </Paragraph>
       <Paragraph>
-        Read more about how to use webhooks, with examples, at{' '}
-        <a
-          href="https://owncast.online/docs/integrations/?source=admin"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          our documentation
-        </a>
-        .
+        <Translation translationKey={Localization.Admin.Webhooks.readMoreDocs} />
       </Paragraph>
 
       <Table
@@ -340,7 +353,7 @@ const Webhooks = () => {
       />
       <br />
       <Button type="primary" onClick={showCreateModal}>
-        Create Webhook
+        <Translation translationKey={Localization.Admin.Webhooks.createWebhook} />
       </Button>
       <NewWebhookModal
         open={isModalOpen}

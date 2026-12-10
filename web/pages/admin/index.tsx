@@ -5,6 +5,7 @@ import { formatDistanceToNow, formatRelative } from 'date-fns';
 import dynamic from 'next/dynamic';
 import { useTranslation } from 'next-export-i18n';
 import { ServerStatusContext } from '../../utils/server-status-context';
+import { Localization } from '../../types/localization';
 import { LogTable } from '../../components/admin/LogTable';
 import { Offline } from '../../components/admin/Offline';
 import { StreamHealthOverview } from '../../components/admin/StreamHealthOverview';
@@ -104,12 +105,12 @@ export default function Home() {
       <div className="stream-details-item-container">
         <Statistic
           className="stream-details-item"
-          title={t('Outbound Video Stream')}
+          title={t(Localization.Admin.Home.outboundVideoStream)}
           value={videoSetting}
         />
         <Statistic
           className="stream-details-item"
-          title={t('Outbound Audio Stream')}
+          title={t(Localization.Admin.Home.outboundAudioStream)}
           value={audioSetting}
         />
       </div>
@@ -133,17 +134,23 @@ export default function Home() {
             <Row gutter={[16, 16]} align="middle">
               <Col span={8} sm={24} md={8}>
                 <Statistic
-                  title={`${t('Stream started')} ${formatRelative(broadcastDate, Date.now())}`}
+                  title={t(Localization.Admin.Home.streamStarted, {
+                    time: formatRelative(broadcastDate, Date.now()),
+                  })}
                   value={formatDistanceToNow(broadcastDate)}
                   prefix={<ClockCircleOutlined />}
                 />
               </Col>
               <Col span={8} sm={24} md={8}>
-                <Statistic title={t('Viewers')} value={viewerCount} prefix={<UserOutlined />} />
+                <Statistic
+                  title={t(Localization.Admin.Home.viewers)}
+                  value={viewerCount}
+                  prefix={<UserOutlined />}
+                />
               </Col>
               <Col span={8} sm={24} md={8}>
                 <Statistic
-                  title={t('Peak viewer count')}
+                  title={t(Localization.Admin.Home.peakViewerCount)}
                   value={sessionPeakViewerCount}
                   prefix={<UserOutlined />}
                 />
@@ -157,28 +164,28 @@ export default function Home() {
           <Col className="stream-details" span={12} sm={24} md={24} lg={12}>
             <Card
               size="small"
-              title={t('Outbound Stream Details')}
+              title={t(Localization.Admin.Home.outboundStreamDetails)}
               type="inner"
               className="outbound-details"
             >
               {videoQualitySettings}
             </Card>
 
-            <Card size="small" title={t('Inbound Stream Details')} type="inner">
+            <Card size="small" title={t(Localization.Admin.Home.inboundStreamDetails)} type="inner">
               <Statistic
                 className="stream-details-item"
-                title={t('Input')}
+                title={t(Localization.Admin.Home.input)}
                 value={`${encoder} ${formatIPAddress(remoteAddr)}`}
               />
               <Statistic
                 className="stream-details-item"
-                title={t('Inbound Video Stream')}
+                title={t(Localization.Admin.Home.inboundVideoStream)}
                 value={streamDetails}
                 formatter={streamDetailsFormatter}
               />
               <Statistic
                 className="stream-details-item"
-                title={t('Inbound Audio Stream')}
+                title={t(Localization.Admin.Home.inboundAudioStream)}
                 value={streamAudioDetailString}
               />
             </Card>

@@ -3,9 +3,11 @@ import { useState, useEffect, useRef, FC } from 'react';
 import { Button, Tooltip } from 'antd';
 
 import dynamic from 'next/dynamic';
+import { useTranslation } from 'next-export-i18n';
 import { fetchData, UPDATE_CHAT_MESSGAE_VIZ } from '../../utils/apis';
 import { MessageType } from '../../types/chat';
 import { isEmptyObject } from '../../utils/format';
+import { Localization } from '../../types/localization';
 
 // Lazy loaded components
 
@@ -36,6 +38,7 @@ export const MessageVisiblityToggle: FC<MessageToggleProps> = ({
   message,
   setMessage,
 }) => {
+  const { t } = useTranslation();
   const outcomeTimeout = useRef<number | null>(null);
   const [outcome, setOutcome] = useState(0);
 
@@ -92,7 +95,11 @@ export const MessageVisiblityToggle: FC<MessageToggleProps> = ({
       );
   }
 
-  const toolTipMessage = `Click to ${isVisible ? 'hide' : 'show'} this message`;
+  const toolTipMessage = t(
+    isVisible
+      ? Localization.Admin.MessageVisibilityToggle.hide
+      : Localization.Admin.MessageVisibilityToggle.show,
+  );
   return (
     <div className={`toggle-switch ${isVisible ? '' : 'hidden'}`}>
       <span className="outcome-icon">{outcomeIcon}</span>

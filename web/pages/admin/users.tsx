@@ -292,23 +292,11 @@ export default function UsersAdmin() {
     <>
       <ClientTable data={clients} />
       <p className="description">
-        {t('Visit the')}{' '}
-        <a
-          href="https://owncast.online/docs/viewers/?source=admin"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {t('documentation')}
-        </a>{' '}
-        {t('to configure additional details about your viewers.')}
+        <Translation translationKey={Localization.Admin.Users.viewersDocumentation} />
       </p>
     </>
   ) : (
-    <p className="description">
-      {t(
-        'When a stream is active and chat is enabled, connected chat clients will be displayed here.',
-      )}
-    </p>
+    <p className="description">{t(Localization.Admin.Users.noConnectedClients)}</p>
   );
 
   // Full, unpaginated tables for the dedicated lists.
@@ -326,23 +314,25 @@ export default function UsersAdmin() {
 
   const items = [
     {
-      label: <span>{`${t('Connected')} (${online ? clients.length : t('offline')})`}</span>,
+      label: (
+        <span>{`${t(Localization.Admin.Users.tabConnected)} (${online ? clients.length : t(Localization.Admin.Users.tabOffline)})`}</span>
+      ),
       key: 'connected',
       children: connectedTab,
     },
-    { label: t('All Users'), key: 'all', children: allUsersTab },
+    { label: t(Localization.Admin.Users.tabAllUsers), key: 'all', children: allUsersTab },
     {
-      label: <span>{`${t('Moderators')} (${moderators.length})`}</span>,
+      label: <span>{`${t(Localization.Admin.Users.tabModerators)} (${moderators.length})`}</span>,
       key: 'moderators',
       children: listTable(moderators),
     },
     {
-      label: <span>{`${t('Banned')} (${bannedUsers.length})`}</span>,
+      label: <span>{`${t(Localization.Admin.Users.tabBanned)} (${bannedUsers.length})`}</span>,
       key: 'banned',
       children: listTable(bannedUsers),
     },
     {
-      label: <span>{`${t('IP Bans')} (${ipBans.length})`}</span>,
+      label: <span>{`${t(Localization.Admin.Users.tabIpBans)} (${ipBans.length})`}</span>,
       key: 'ipbans',
       children: <BannedIPsTable data={ipBans} />,
     },

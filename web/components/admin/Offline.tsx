@@ -8,6 +8,8 @@ import { OwncastLogo } from '../common/OwncastLogo/OwncastLogo';
 import { NewsFeed } from './NewsFeed';
 import { ConfigDetails } from '../../types/config-section';
 import { ServerStatusContext } from '../../utils/server-status-context';
+import { Localization } from '../../types/localization';
+import { Translation } from '../ui/Translation/Translation';
 
 const { Paragraph, Text } = Typography;
 
@@ -57,7 +59,7 @@ export const Offline: FC<OfflineProps> = ({ logs = [], config }) => {
   const data = [
     {
       icon: <BookTwoTone twoToneColor="#6f42c1" />,
-      title: t('Use your broadcasting software'),
+      title: t(Localization.Admin.Offline.broadcastingTitle),
       content: (
         <div>
           <a
@@ -65,13 +67,11 @@ export const Offline: FC<OfflineProps> = ({ logs = [], config }) => {
             target="_blank"
             rel="noopener noreferrer"
           >
-            {t(
-              'Learn how to point your existing software to your new server and start streaming your content.',
-            )}
+            {t(Localization.Admin.Offline.broadcastingLink)}
           </a>
           <div className="stream-info-container">
             <Text strong className="stream-info-label">
-              {t('Streaming URL:')}
+              {t(Localization.Admin.Offline.streamingUrl)}
             </Text>
             {rtmpURL && (
               <Paragraph className="stream-info-box" copyable>
@@ -79,14 +79,17 @@ export const Offline: FC<OfflineProps> = ({ logs = [], config }) => {
               </Paragraph>
             )}
             <Text strong className="stream-info-label">
-              {t('Streaming Keys:')}
+              {t(Localization.Admin.Offline.streamingKeys)}
             </Text>
             <Text strong className="stream-info-box">
               {!streamKeyOverridden ? (
-                <Link href="/admin/config/server"> {t('View')} </Link>
+                <Link href="/admin/config/server">
+                  {' '}
+                  {t(Localization.Admin.Offline.viewStreamKeys)}{' '}
+                </Link>
               ) : (
                 <span style={{ paddingLeft: '10px', fontWeight: 'normal' }}>
-                  {t('Overridden via command line.')}
+                  {t(Localization.Admin.Offline.streamKeyOverridden)}
                 </span>
               )}
             </Text>
@@ -96,7 +99,7 @@ export const Offline: FC<OfflineProps> = ({ logs = [], config }) => {
     },
     {
       icon: <PlaySquareTwoTone twoToneColor="#f9826c" />,
-      title: t('Embed your video onto other sites'),
+      title: t(Localization.Admin.Offline.embedTitle),
       content: (
         <div>
           <a
@@ -104,7 +107,7 @@ export const Offline: FC<OfflineProps> = ({ logs = [], config }) => {
             target="_blank"
             rel="noopener noreferrer"
           >
-            {t('Learn how you can add your Owncast stream to other sites you control.')}
+            {t(Localization.Admin.Offline.embedLink)}
           </a>
         </div>
       ),
@@ -114,19 +117,18 @@ export const Offline: FC<OfflineProps> = ({ logs = [], config }) => {
   if (!config?.chatDisabled) {
     data.push({
       icon: <MessageTwoTone twoToneColor="#0366d6" />,
-      title: t('Chat is disabled'),
-      content: <span>{t('Chat will continue to be disabled until you begin a live stream.')}</span>,
+      title: t(Localization.Admin.Offline.chatDisabledTitle),
+      content: <span>{t(Localization.Admin.Offline.chatDisabledDescription)}</span>,
     });
   }
 
   if (!config?.yp?.enabled) {
     data.push({
       icon: <ProfileTwoTone twoToneColor="#D18BFE" />,
-      title: t('Find an audience on the Owncast Directory'),
+      title: t(Localization.Admin.Offline.directoryTitle),
       content: (
         <div>
-          {t('List yourself in the Owncast Directory and show off your stream. Enable it in')}{' '}
-          <Link href="/admin/config/general/">{t('settings.')}</Link>
+          <Translation translationKey={Localization.Admin.Offline.directoryDescription} />
         </div>
       ),
     });
@@ -135,13 +137,10 @@ export const Offline: FC<OfflineProps> = ({ logs = [], config }) => {
   if (!config?.federation?.enabled) {
     data.push({
       icon: <img alt="fediverse" width="20px" src="/img/fediverse-color.png" />,
-      title: t('Add your Owncast instance to the Fediverse'),
+      title: t(Localization.Admin.Offline.fediverseTitle),
       content: (
         <div>
-          <Link href="/admin/config-federation/">{t('Enable Owncast social features')}</Link>{' '}
-          {t(
-            'to have your instance join the Fediverse, allowing people to follow, share and engage with your live stream.',
-          )}
+          <Translation translationKey={Localization.Admin.Offline.fediverseDescription} />
         </div>
       ),
     });
@@ -156,8 +155,8 @@ export const Offline: FC<OfflineProps> = ({ logs = [], config }) => {
               <OwncastLogo variant="simple" />
             </span>
             <div>
-              <Title level={2}>{t('No stream is active')}</Title>
-              <p>{t('You should start one.')}</p>
+              <Title level={2}>{t(Localization.Admin.Offline.noStreamActive)}</Title>
+              <p>{t(Localization.Admin.Offline.startOne)}</p>
             </div>
           </div>
         </Col>

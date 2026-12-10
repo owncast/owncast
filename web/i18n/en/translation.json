@@ -1,28 +1,52 @@
 {
 	"Admin": {
 		"AccessTokens": {
+			"adminAccess": "Has admin access",
+			"adminAccessDescription": "Can perform administrative actions such as moderation, get server statuses, etc.",
+			"columnLastUsed": "Last Used",
+			"columnName": "Name",
+			"columnScopes": "Scopes",
+			"columnToken": "Token",
+			"createAccessToken": "Create Access Token",
 			"createNewAccessToken": "Create New Access token",
+			"description": "Access tokens are used to allow external, 3rd party tools to perform specific actions on your Owncast server. They should be kept secure and never included in client code, instead they should be kept on a server that you control.",
 			"nameDescription": "The name will be displayed as the chat user when sending messages with this access token.",
 			"namePlaceholder": "Name of bot, service, or integration",
+			"never": "Never",
+			"readMoreDocs": "Read more about how to use these tokens, with examples, at <a href=\"https://owncast.online/docs/integrations/?source=admin\" rel=\"noopener noreferrer\" target=\"_blank\">our documentation</a>.",
 			"selectAll": "Select all",
-			"selectPermissions": "Select the permissions this access token will have. It cannot be edited after it's created."
+			"selectPermissions": "Select the permissions this access token will have. It cannot be edited after it's created.",
+			"systemMessages": "System messages",
+			"systemMessagesDescription": "Can send official messages on behalf of the system.",
+			"title": "Access Tokens",
+			"userChatMessages": "User chat messages",
+			"userChatMessagesDescription": "Can send chat messages on behalf of the owner of this token."
 		},
 		"Actions": {
+			"columnColor": "Color",
+			"columnDescription": "Description",
+			"columnIcon": "Icon",
+			"columnName": "Name",
+			"columnOpens": "Opens",
+			"columnUrl": "URL / Embed",
 			"createNewAction": "Create New Action",
 			"createNewActionTitle": "Create New Action",
 			"customHtml": "Custom HTML",
 			"description": "External action URLs are 3rd party UI you can display, embedded, into your Owncast page when a user clicks on a button to launch your action.",
 			"descriptionPlaceholder": "Optional description",
 			"editActionTitle": "Edit Action",
+			"htmlEmbed": "HTML embed",
 			"htmlEmbedPlaceholder": "HTML embed code (required)",
 			"iconPlaceholder": "https://myserver.com/action/icon.png (optional)",
 			"linkOrEmbedUrl": "Link or embed an URL",
 			"modalDescription": "Add the URL for the external action you want to present.",
 			"onlyHttpsSupported": "Only HTTPS URLs and embeds are supported.",
 			"openExternally": "Open in a new tab instead of within your page.",
+			"opensNewTab": "In a new tab",
+			"opensSameTab": "In the same tab",
 			"optionalBackgroundColor": "Optional background color of the action button.",
 			"readMoreAboutActions": "Read more about external actions.",
-			"readMoreLink": "Read more about how to use actions, with examples, at",
+			"readMoreDocs": "Read more about how to use actions, with examples, at <a href=\"https://owncast.online/thirdparty/?source=admin\" rel=\"noopener noreferrer\" target=\"_blank\">our documentation</a>.",
 			"selectActionType": "Select an action type",
 			"title": "External Actions",
 			"titlePlaceholder": "Your action title (required)",
@@ -43,6 +67,18 @@
 			"optionSoundOnlyDescription": "The stream starts on its own, but only when the viewer's browser allows sound to play as well. Otherwise the viewer presses play. It never starts silently. Different browsers handle this differently.",
 			"optionSoundOnlyLabel": "Only if sound is available",
 			"title": "Autoplay"
+		},
+		"ChatMessages": {
+			"bulkLabel": "Check multiple messages to change their visibility to:",
+			"columnMessage": "Message",
+			"columnTime": "Time",
+			"columnUser": "User",
+			"description": "Manage the messages from viewers that show up on your stream.",
+			"filterHidden": "Hidden messages",
+			"filterVisible": "Visible messages",
+			"hide": "Hide",
+			"show": "Show",
+			"title": "Chat Messages"
 		},
 		"EditFavicon": {
 			"label": "Favicon",
@@ -178,6 +214,18 @@
 			"upgradeAvailable": "A new version of Owncast is available.",
 			"upgradeLink": "Visit the upgrade page"
 		},
+		"Home": {
+			"inboundAudioStream": "Inbound Audio Stream",
+			"inboundStreamDetails": "Inbound Stream Details",
+			"inboundVideoStream": "Inbound Video Stream",
+			"input": "Input",
+			"outboundAudioStream": "Outbound Audio Stream",
+			"outboundStreamDetails": "Outbound Stream Details",
+			"outboundVideoStream": "Outbound Video Stream",
+			"peakViewerCount": "Peak viewer count",
+			"streamStarted": "Stream started {{{time}}}",
+			"viewers": "Viewers"
+		},
 		"LogTable": {
 			"error": "Error",
 			"info": "Info",
@@ -187,10 +235,32 @@
 			"timestamp": "Timestamp",
 			"warning": "Warning"
 		},
+		"MessageVisibilityToggle": {
+			"hide": "Click to hide this message",
+			"show": "Click to show this message"
+		},
 		"NewsFeed": {
 			"link": "Link",
 			"noNews": "No news.",
 			"title": "News & Updates from Owncast"
+		},
+		"Offline": {
+			"broadcastingLink": "Learn how to point your existing software to your new server and start streaming your content.",
+			"broadcastingTitle": "Use your broadcasting software",
+			"chatDisabledDescription": "Chat will continue to be disabled until you begin a live stream.",
+			"chatDisabledTitle": "Chat is disabled",
+			"directoryDescription": "List yourself in the Owncast Directory and show off your stream. Enable it in <a href=\"/admin/config/general/\">settings.</a>",
+			"directoryTitle": "Find an audience on the Owncast Directory",
+			"embedLink": "Learn how you can add your Owncast stream to other sites you control.",
+			"embedTitle": "Embed your video onto other sites",
+			"fediverseDescription": "<a href=\"/admin/config-federation/\">Enable Owncast social features</a> to have your instance join the Fediverse, allowing people to follow, share and engage with your live stream.",
+			"fediverseTitle": "Add your Owncast instance to the Fediverse",
+			"noStreamActive": "No stream is active",
+			"startOne": "You should start one.",
+			"streamKeyOverridden": "Overridden via command line.",
+			"streamingKeys": "Streaming Keys:",
+			"streamingUrl": "Streaming URL:",
+			"viewStreamKeys": "View"
 		},
 		"PlaybackClients": {
 			"description": "Every client currently playing your video, with the most recent playback health measured for it. Clients that report their own playback provide more detail than the ones the server can only observe. Quality is the bitrate advertised in your stream playlist, which includes audio, so it sits near but not exactly on the video bitrate you configured.",
@@ -387,6 +457,7 @@
 			"convertingEmoji": "Converting emoji...",
 			"deletingEmoji": "Deleting emoji...",
 			"emojiDeleted": "Emoji deleted",
+			"emojiFileTypeNotSupported": "File type is not supported:",
 			"emojiUploadedSuccessfully": "Emoji uploaded successfully!",
 			"fileSizeTooBig": "File size is too big: {{size}}",
 			"fileTypeNotSupported": "File type is not supported: {{type}}",
@@ -400,10 +471,26 @@
 			"variantsUpdated": "Variants updated",
 			"videoCodecUpdated": "Video codec updated."
 		},
+		"StreamHealthOverview": {
+			"healthyStream": "Healthy Stream",
+			"no": "No",
+			"playbackHealth": "Playback Health",
+			"representation": "Stream health represents {{percent}}% of all known players. Other player status is unknown.",
+			"troubleshoot": "TROUBLESHOOT",
+			"yes": "Yes"
+		},
 		"Users": {
-			"pageDescription": "Everyone known to your server: chat viewers, authenticated and plugin-created users, and API integrations. Change moderator access, ban, or permanently remove users.",
 			"banReason": "Ban reason",
-			"pageTitle": "Users"
+			"noConnectedClients": "When a stream is active and chat is enabled, connected chat clients will be displayed here.",
+			"pageDescription": "Everyone known to your server: chat viewers, authenticated and plugin-created users, and API integrations. Change moderator access, ban, or permanently remove users.",
+			"pageTitle": "Users",
+			"tabAllUsers": "All Users",
+			"tabBanned": "Banned",
+			"tabConnected": "Connected",
+			"tabIpBans": "IP Bans",
+			"tabModerators": "Moderators",
+			"tabOffline": "offline",
+			"viewersDocumentation": "Visit the <a href=\"https://owncast.online/docs/viewers/?source=admin\" target=\"_blank\" rel=\"noopener noreferrer\">documentation</a> to configure additional details about your viewers."
 		},
 		"VideoVariantForm": {
 			"bitrateDisabledPassthrough": "Bitrate selection is disabled when Video Passthrough is enabled.",
@@ -431,9 +518,35 @@
 			"viewers": "Viewers"
 		},
 		"Webhooks": {
+			"chatMessages": "Chat messages",
+			"chatMessagesDescription": "When a user sends a chat message",
+			"columnEvents": "Events",
+			"columnSecret": "Webhook Secret",
+			"columnUrl": "URL",
+			"copiedToClipboard": "Copied to clipboard",
 			"createNewWebhook": "Create New Webhook",
+			"createWebhook": "Create Webhook",
+			"description": "A webhook is a callback made to an external API in response to an event that takes place within Owncast. This can be used to build chat bots or sending automatic notifications that you've started streaming.",
+			"messageVisibilityChanged": "Message visibility changed",
+			"messageVisibilityChangedDescription": "When a message visibility changes, likely due to moderation",
+			"newFollower": "New follower",
+			"newFollowerDescription": "When a user follows the stream",
+			"readMoreDocs": "Read more about how to use webhooks, with examples, at <a href=\"https://owncast.online/docs/integrations/?source=admin\" rel=\"noopener noreferrer\" target=\"_blank\">our documentation</a>.",
 			"selectAll": "Select all",
 			"selectEvents": "Select the events that will be sent to this webhook.",
+			"streamStarted": "Stream started",
+			"streamStartedDescription": "When a stream starts",
+			"streamStopped": "Stream stopped",
+			"streamStoppedDescription": "When a stream stops",
+			"streamTitleUpdated": "Stream title updated",
+			"streamTitleUpdatedDescription": "When a stream title is changed",
+			"title": "Webhooks",
+			"userJoined": "User joined",
+			"userJoinedDescription": "When a user joins the chat",
+			"userNameChanged": "User name changed",
+			"userNameChangedDescription": "When a user changes their name",
+			"userParted": "User parted",
+			"userPartedDescription": "When a user leaves the chat",
 			"webhookSecret": "Set up a new webhook secret",
 			"webhookUrlPlaceholder": "https://myserver.com/webhook"
 		},

@@ -38,23 +38,23 @@ const DeleteOutlined = dynamic(() => import('@ant-design/icons/DeleteOutlined'),
 
 const availableScopes = {
   CAN_SEND_SYSTEM_MESSAGES: {
-    name: 'System messages',
-    description: 'Can send official messages on behalf of the system.',
+    name: Localization.Admin.AccessTokens.systemMessages,
+    description: Localization.Admin.AccessTokens.systemMessagesDescription,
     color: 'purple',
   },
   CAN_SEND_MESSAGES: {
-    name: 'User chat messages',
-    description: 'Can send chat messages on behalf of the owner of this token.',
+    name: Localization.Admin.AccessTokens.userChatMessages,
+    description: Localization.Admin.AccessTokens.userChatMessagesDescription,
     color: 'green',
   },
   HAS_ADMIN_ACCESS: {
-    name: 'Has admin access',
-    description: 'Can perform administrative actions such as moderation, get server statuses, etc.',
+    name: Localization.Admin.AccessTokens.adminAccess,
+    description: Localization.Admin.AccessTokens.adminAccessDescription,
     color: 'red',
   },
 };
 
-function convertScopeStringToTag(scopeString: string) {
+function convertScopeStringToTag(scopeString: string, t: (key: string) => string) {
   if (!scopeString || !availableScopes[scopeString]) {
     return null;
   }
@@ -62,8 +62,8 @@ function convertScopeStringToTag(scopeString: string) {
   const scope = availableScopes[scopeString];
 
   return (
-    <Tooltip key={scopeString} title={scope.description}>
-      <Tag color={scope.color}>{scope.name}</Tag>
+    <Tooltip key={scopeString} title={t(scope.description)}>
+      <Tag color={scope.color}>{t(scope.name)}</Tag>
     </Tooltip>
   );
 }
@@ -81,7 +81,7 @@ const NewTokenModal = (props: Props) => {
 
   const scopes = Object.keys(availableScopes).map(key => ({
     value: key,
-    label: availableScopes[key].description,
+    label: t(availableScopes[key].description),
   }));
 
   function onChange(checkedValues) {
@@ -145,6 +145,7 @@ const NewTokenModal = (props: Props) => {
 };
 
 const AccessTokens = () => {
+  const { t } = useTranslation();
   const [tokens, setTokens] = useState([]);
   const [isTokenModalOpen, setIsTokenModalOpen] = useState(false);
 
@@ -199,30 +200,30 @@ const AccessTokens = () => {
       ),
     },
     {
-      title: 'Name',
+      title: t(Localization.Admin.AccessTokens.columnName),
       dataIndex: 'displayName',
       key: 'displayName',
     },
     {
-      title: 'Token',
+      title: t(Localization.Admin.AccessTokens.columnToken),
       dataIndex: 'accessToken',
       key: 'accessToken',
       render: text => <Input.Password size="small" bordered={false} value={text} />,
     },
     {
-      title: 'Scopes',
+      title: t(Localization.Admin.AccessTokens.columnScopes),
       dataIndex: 'scopes',
       key: 'scopes',
       // eslint-disable-next-line react/destructuring-assignment
-      render: scopes => <>{scopes.map(scope => convertScopeStringToTag(scope))}</>,
+      render: scopes => <>{scopes.map(scope => convertScopeStringToTag(scope, t))}</>,
     },
     {
-      title: 'Last Used',
+      title: t(Localization.Admin.AccessTokens.columnLastUsed),
       dataIndex: 'lastUsed',
       key: 'lastUsed',
       render: lastUsed => {
         if (!lastUsed) {
-          return 'Never';
+          return t(Localization.Admin.AccessTokens.never);
         }
         const dateObject = new Date(lastUsed);
         return format(dateObject, 'P p');
@@ -245,28 +246,20 @@ const AccessTokens = () => {
 
   return (
     <div>
-      <Title>Access Tokens</Title>
+      <Title>
+        <Translation translationKey={Localization.Admin.AccessTokens.title} />
+      </Title>
       <Paragraph>
-        Access tokens are used to allow external, 3rd party tools to perform specific actions on
-        your Owncast server. They should be kept secure and never included in client code, instead
-        they should be kept on a server that you control.
+        <Translation translationKey={Localization.Admin.AccessTokens.description} />
       </Paragraph>
       <Paragraph>
-        Read more about how to use these tokens, with examples, at{' '}
-        <a
-          href="https://owncast.online/docs/integrations/?source=admin"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          our documentation
-        </a>
-        .
+        <Translation translationKey={Localization.Admin.AccessTokens.readMoreDocs} />
       </Paragraph>
 
       <Table rowKey="token" columns={columns} dataSource={tokens} pagination={false} />
       <br />
       <Button type="primary" onClick={showCreateTokenModal}>
-        Create Access Token
+        <Translation translationKey={Localization.Admin.AccessTokens.createAccessToken} />
       </Button>
       <NewTokenModal
         open={isTokenModalOpen}

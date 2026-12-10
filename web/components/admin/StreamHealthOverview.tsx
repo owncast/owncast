@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { FC, useContext } from 'react';
 import { useTranslation } from 'next-export-i18n';
 import { ServerStatusContext } from '../../utils/server-status-context';
+import { Localization } from '../../types/localization';
 
 // Lazy loaded components
 
@@ -49,15 +50,19 @@ export const StreamHealthOverview: FC<StreamHealthOverviewProps> = ({
         <Row gutter={8}>
           <Col span={12}>
             <Statistic
-              title={t('Healthy Stream')}
-              value={healthy ? t('Yes') : t('No')}
+              title={t(Localization.Admin.StreamHealthOverview.healthyStream)}
+              value={
+                healthy
+                  ? t(Localization.Admin.StreamHealthOverview.yes)
+                  : t(Localization.Admin.StreamHealthOverview.no)
+              }
               valueStyle={{ color }}
               prefix={healthy ? <CheckCircleOutlined /> : <ExclamationCircleOutlined />}
             />
           </Col>
           <Col span={12}>
             <Statistic
-              title={t('Playback Health')}
+              title={t(Localization.Admin.StreamHealthOverview.playbackHealth)}
               value={healthPercentage}
               valueStyle={{ color }}
               suffix="%"
@@ -69,7 +74,7 @@ export const StreamHealthOverview: FC<StreamHealthOverviewProps> = ({
             type="secondary"
             style={{ textAlign: 'center', fontSize: '0.7em', opacity: '0.3' }}
           >
-            {`${t('Stream health represents')} ${representation}% ${t('of all known players. Other player status is unknown.')}`}
+            {t(Localization.Admin.StreamHealthOverview.representation, { percent: representation })}
           </Typography.Text>
         </Row>
         <Row
@@ -85,7 +90,7 @@ export const StreamHealthOverview: FC<StreamHealthOverviewProps> = ({
                 showTroubleshootButton && (
                   <Link passHref href="/admin/stream-health">
                     <Button size="small" type="text" style={{ color: 'black' }}>
-                      {t('TROUBLESHOOT')}
+                      {t(Localization.Admin.StreamHealthOverview.troubleshoot)}
                     </Button>
                   </Link>
                 )
