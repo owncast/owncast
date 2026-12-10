@@ -128,8 +128,7 @@ export const Offline: FC<OfflineProps> = ({ logs = [], config }) => {
       title: t(Localization.Admin.Offline.directoryTitle),
       content: (
         <div>
-          {t(Localization.Admin.Offline.directoryDescription)}{' '}
-          <Link href="/admin/config/general/">{t(Localization.Admin.Offline.directoryLink)}</Link>
+          <Translation translationKey={Localization.Admin.Offline.directoryDescription} />
         </div>
       ),
     });

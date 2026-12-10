@@ -223,7 +223,7 @@
 			"outboundStreamDetails": "Outbound Stream Details",
 			"outboundVideoStream": "Outbound Video Stream",
 			"peakViewerCount": "Peak viewer count",
-			"streamStarted": "Stream started {{time}}",
+			"streamStarted": "Stream started {{{time}}}",
 			"viewers": "Viewers"
 		},
 		"LogTable": {
@@ -249,8 +249,7 @@
 			"broadcastingTitle": "Use your broadcasting software",
 			"chatDisabledDescription": "Chat will continue to be disabled until you begin a live stream.",
 			"chatDisabledTitle": "Chat is disabled",
-			"directoryDescription": "List yourself in the Owncast Directory and show off your stream.",
-			"directoryLink": "Enable it in settings.",
+			"directoryDescription": "List yourself in the Owncast Directory and show off your stream. Enable it in <a href=\"/admin/config/general/\">settings.</a>",
 			"directoryTitle": "Find an audience on the Owncast Directory",
 			"embedLink": "Learn how you can add your Owncast stream to other sites you control.",
 			"embedTitle": "Embed your video onto other sites",

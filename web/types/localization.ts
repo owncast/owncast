@@ -306,7 +306,6 @@ export const Localization = {
       chatDisabledDescription: 'Admin.Offline.chatDisabledDescription',
       directoryTitle: 'Admin.Offline.directoryTitle',
       directoryDescription: 'Admin.Offline.directoryDescription',
-      directoryLink: 'Admin.Offline.directoryLink',
       fediverseTitle: 'Admin.Offline.fediverseTitle',
       fediverseDescription: 'Admin.Offline.fediverseDescription',
     },
