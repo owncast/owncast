@@ -730,10 +730,10 @@ Web package: @jridgewell/trace-mapping@0.3.31
   Declared license: MIT
   LICENSE: SHA256 769d154fbde32a915af110b1123650bc79f4cbe675acc66e005265bf069c6c6c
 
-Web package: @kurkle/color@0.3.4
-  Source: https://registry.npmjs.org/@kurkle/color/-/color-0.3.4.tgz
+Web package: @kurkle/color@0.6.6
+  Source: https://registry.npmjs.org/@kurkle/color/-/color-0.6.6.tgz
   Declared license: MIT
-  LICENSE.md: SHA256 89ba0032731489153d552db918b727feb05128cf9eca20092875a9ad14147671
+  LICENSE: SHA256 89ba0032731489153d552db918b727feb05128cf9eca20092875a9ad14147671
 
 Web package: @lezer/common@1.5.2
   Source: https://registry.npmjs.org/@lezer/common/-/common-1.5.2.tgz
@@ -1350,8 +1350,8 @@ Web package: character-reference-invalid@2.0.1
   Declared license: MIT
   license: SHA256 63cb98b3f6abfb3c3592c16f88253c1bdc834087bf52671e8ce5609e4eb693cf
 
-Web package: chart.js@4.5.1
-  Source: https://registry.npmjs.org/chart.js/-/chart.js-4.5.1.tgz
+Web package: chart.js@4.6.3
+  Source: https://registry.npmjs.org/chart.js/-/chart.js-4.6.3.tgz
   Declared license: MIT
   LICENSE.md: SHA256 41a84aa2caba645f966a18d9c2056b73e6d3a81d80bc0046bc0011a2634d4cce
 
@@ -8038,7 +8038,7 @@ THE SOFTWARE.
 
 ================================================================================
 SHA256: 41a84aa2caba645f966a18d9c2056b73e6d3a81d80bc0046bc0011a2634d4cce
-Used by: Web package: chart.js@4.5.1 (LICENSE.md)
+Used by: Web package: chart.js@4.6.3 (LICENSE.md)
 --------------------------------------------------------------------------------
 The MIT License (MIT)
 
@@ -10812,7 +10812,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 SHA256: 89ba0032731489153d552db918b727feb05128cf9eca20092875a9ad14147671
-Used by: Web package: @kurkle/color@0.3.4 (LICENSE.md)
+Used by: Web package: @kurkle/color@0.6.6 (LICENSE)
 --------------------------------------------------------------------------------
 The MIT License (MIT)
 
