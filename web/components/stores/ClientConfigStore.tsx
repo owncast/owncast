@@ -308,6 +308,9 @@ export const ClientConfigStore: FC = () => {
         resetAndReAuth();
         break;
       case MessageType.CONNECTED_USER_INFO:
+        // The server only sends this after accepting the connection, so a
+        // user rejected earlier (e.g. since re-enabled) can chat again.
+        setChatUserDisabled(false);
         handleConnectedClientInfoMessage(
           message as ConnectedClientInfoEvent,
           setChatAuthenticated,
