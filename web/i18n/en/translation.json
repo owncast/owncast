@@ -388,10 +388,12 @@
 			"deletingEmoji": "Deleting emoji...",
 			"emojiDeleted": "Emoji deleted",
 			"emojiUploadedSuccessfully": "Emoji uploaded successfully!",
+			"errorOccurred": "An error occurred.",
 			"fileSizeTooBig": "File size is too big: {{size}}",
 			"fileTypeNotSupported": "File type is not supported: {{type}}",
 			"latencyBufferUpdated": "Latency buffer level updated.",
 			"pleaseEnterTag": "Please enter a tag",
+			"success": "Success!",
 			"tagAlreadyUsed": "This tag is already used!",
 			"tagsUpdated": "Tags updated.",
 			"thereWasAnError": "There was an error: {{message}}",
@@ -399,6 +401,13 @@
 			"uploadingEmoji": "Uploading emoji...",
 			"variantsUpdated": "Variants updated",
 			"videoCodecUpdated": "Video codec updated."
+		},
+		"TextField": {
+			"updateButton": "Update"
+		},
+		"ToggleSwitch": {
+			"off": "OFF",
+			"on": "ON"
 		},
 		"Users": {
 			"pageDescription": "Everyone known to your server: chat viewers, authenticated and plugin-created users, and API integrations. Change moderator access, ban, or permanently remove users.",
