@@ -2,8 +2,11 @@ import { Button, Dropdown, Modal } from 'antd';
 import type { MenuProps } from 'antd';
 import { FC, ReactNode } from 'react';
 import dynamic from 'next/dynamic';
+import { useTranslation } from 'next-export-i18n';
 import { USER_ENABLED_TOGGLE, USER_SET_MODERATOR, DELETE_USER, fetchData } from '../../utils/apis';
 import { User } from '../../types/chat';
+import { Localization } from '../../types/localization';
+import { translateWithNode } from '../../utils/translateWithNode';
 
 // Lazy loaded components
 
@@ -24,6 +27,7 @@ export type UserActionsDropdownProps = {
 // toggle, ban/unban, delete) into a single dropdown. Every action confirms
 // before it runs, and calls onChanged so the caller can refresh its data.
 export const UserActionsDropdown: FC<UserActionsDropdownProps> = ({ user, onChanged = null }) => {
+  const { t } = useTranslation();
   const isEnabled = !user.disabledAt;
   const isModerator = user.scopes?.includes('MODERATOR');
 
@@ -60,68 +64,75 @@ export const UserActionsDropdown: FC<UserActionsDropdownProps> = ({ user, onChan
     });
   }
 
+  const name = <strong>{user.displayName}</strong>;
+
   const onModerator = () =>
     showConfirm({
-      title: isModerator ? 'Remove moderator' : 'Add moderator',
-      content: isModerator ? (
-        <>
-          Remove moderator access from <strong>{user.displayName}</strong>?
-        </>
-      ) : (
-        <>
-          Make <strong>{user.displayName}</strong> a moderator?
-        </>
+      title: isModerator
+        ? t(Localization.Admin.UserActions.removeModerator)
+        : t(Localization.Admin.UserActions.addModerator),
+      content: translateWithNode(
+        t,
+        isModerator
+          ? Localization.Admin.UserActions.confirmRemoveModerator
+          : Localization.Admin.UserActions.confirmAddModerator,
+        'name',
+        name,
       ),
-      okText: isModerator ? 'Remove' : 'Add',
+      okText: isModerator
+        ? t(Localization.Admin.UserActions.okRemove)
+        : t(Localization.Admin.UserActions.okAdd),
       onOk: () => runAction(USER_SET_MODERATOR, { userId: user.id, isModerator: !isModerator }),
     });
 
   const onBan = () =>
     showConfirm({
-      title: isEnabled ? 'Ban user' : 'Unban user',
+      title: isEnabled
+        ? t(Localization.Admin.UserActions.banUser)
+        : t(Localization.Admin.UserActions.unbanUser),
       danger: true,
-      content: isEnabled ? (
-        <>
-          Ban <strong>{user.displayName}</strong> and remove their messages?
-        </>
-      ) : (
-        <>
-          Unban <strong>{user.displayName}</strong>?
-        </>
+      content: translateWithNode(
+        t,
+        isEnabled
+          ? Localization.Admin.UserActions.confirmBan
+          : Localization.Admin.UserActions.confirmUnban,
+        'name',
+        name,
       ),
-      okText: isEnabled ? 'Ban' : 'Unban',
+      okText: isEnabled
+        ? t(Localization.Admin.UserActions.okBan)
+        : t(Localization.Admin.UserActions.okUnban),
       onOk: () => runAction(USER_ENABLED_TOGGLE, { userId: user.id, enabled: !isEnabled }),
     });
 
   const onDelete = () =>
     showConfirm({
-      title: 'Delete user',
+      title: t(Localization.Admin.UserActions.deleteUser),
       danger: true,
-      content: (
-        <>
-          Permanently delete <strong>{user.displayName}</strong> and all of their data? This cannot
-          be undone.
-        </>
-      ),
-      okText: 'Delete',
+      content: translateWithNode(t, Localization.Admin.UserActions.confirmDelete, 'name', name),
+      okText: t(Localization.Admin.UserActions.okDelete),
       onOk: () => runAction(DELETE_USER, { userId: user.id }),
     });
 
   const menuItems: MenuProps['items'] = [
     {
       key: 'moderator',
-      label: isModerator ? 'Remove moderator' : 'Add moderator',
+      label: isModerator
+        ? t(Localization.Admin.UserActions.removeModerator)
+        : t(Localization.Admin.UserActions.addModerator),
       onClick: onModerator,
     },
     {
       key: 'ban',
-      label: isEnabled ? 'Ban user' : 'Unban user',
+      label: isEnabled
+        ? t(Localization.Admin.UserActions.banUser)
+        : t(Localization.Admin.UserActions.unbanUser),
       onClick: onBan,
     },
     { type: 'divider' },
     {
       key: 'delete',
-      label: 'Delete user',
+      label: t(Localization.Admin.UserActions.deleteUser),
       danger: true,
       onClick: onDelete,
     },
@@ -130,7 +141,7 @@ export const UserActionsDropdown: FC<UserActionsDropdownProps> = ({ user, onChan
   return (
     <Dropdown menu={{ items: menuItems }} trigger={['click']}>
       <Button size="small">
-        Actions <DownOutlined />
+        {t(Localization.Admin.UserActions.actions)} <DownOutlined />
       </Button>
     </Dropdown>
   );
