@@ -39,6 +39,14 @@ describe('translateWithNode', () => {
     expect(p.textContent).toBe('Ban this user? Alice');
   });
 
+  it('places the node at every occurrence of a repeated variable', () => {
+    const t = makeT({ del: 'Supprimer {{name}} ? Les données de {{name}} seront perdues.' });
+    const p = renderText(translateWithNode(t, 'del', 'name', <strong>Alice</strong>));
+    expect(p.innerHTML).toBe(
+      'Supprimer <strong>Alice</strong> ? Les données de <strong>Alice</strong> seront perdues.',
+    );
+  });
+
   it('works with the variable at the start of the sentence', () => {
     const t = makeT({ seen: '{{name}} a été banni·e.' });
     const p = renderText(translateWithNode(t, 'seen', 'name', 'Alice'));

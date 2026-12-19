@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { Fragment, ReactNode } from 'react';
 
 // Placeholder that survives Mustache rendering in t(): it is not one of the
 // characters Mustache escapes, and can't appear in translation text.
@@ -18,20 +18,21 @@ export function translateWithNode(
   variable: string,
   node: ReactNode,
 ): ReactNode {
-  const [before, ...rest] = t(key, { [variable]: MARKER }).split(MARKER);
+  const parts = t(key, { [variable]: MARKER }).split(MARKER);
   // A translation that dropped the variable still shows the node, after the text.
-  if (rest.length === 0) {
+  if (parts.length === 1) {
     return (
       <>
-        {before} {node}
+        {parts[0]} {node}
       </>
     );
   }
-  return (
-    <>
-      {before}
-      {node}
-      {rest.join('')}
-    </>
-  );
+  // The node goes between every pair of parts, so a repeated variable shows it each time.
+  return parts.map((part, i) => (
+    // eslint-disable-next-line react/no-array-index-key -- the parts never reorder
+    <Fragment key={i}>
+      {i > 0 && node}
+      {part}
+    </Fragment>
+  ));
 }
