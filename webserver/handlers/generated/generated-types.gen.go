@@ -258,6 +258,7 @@ type AdminNotificationsConfig struct {
 // AdminServerConfig defines model for AdminServerConfig.
 type AdminServerConfig struct {
 	AdminPassword           *string                   `json:"adminPassword,omitempty"`
+	ChatAllowOffline        *bool                     `json:"chatAllowOffline,omitempty"`
 	ChatDisabled            *bool                     `json:"chatDisabled,omitempty"`
 	ChatEstablishedUserMode *bool                     `json:"chatEstablishedUserMode,omitempty"`
 	ChatJoinMessagesEnabled *bool                     `json:"chatJoinMessagesEnabled,omitempty"`
@@ -962,8 +963,9 @@ type WebConfig struct {
 	Authentication      *AuthenticationConfig `json:"authentication,omitempty"`
 
 	// Autoplay Viewer autoplay behavior.
-	Autoplay     *AutoplayMode `json:"autoplay,omitempty"`
-	ChatDisabled *bool         `json:"chatDisabled,omitempty"`
+	Autoplay         *AutoplayMode `json:"autoplay,omitempty"`
+	ChatAllowOffline *bool         `json:"chatAllowOffline,omitempty"`
+	ChatDisabled     *bool         `json:"chatDisabled,omitempty"`
 
 	// ChatRequireAuthentication Whether users must authenticate before sending chat messages
 	ChatRequireAuthentication *bool               `json:"chatRequireAuthentication,omitempty"`
@@ -1362,6 +1364,9 @@ type SetCustomColorVariableValuesJSONRequestBody SetCustomColorVariableValuesJSO
 
 // SetAutoplayJSONRequestBody defines body for SetAutoplay for application/json ContentType.
 type SetAutoplayJSONRequestBody = AdminConfigValue
+
+// SetChatAllowOfflineJSONRequestBody defines body for SetChatAllowOffline for application/json ContentType.
+type SetChatAllowOfflineJSONRequestBody = AdminConfigValue
 
 // SetChatDisabledJSONRequestBody defines body for SetChatDisabled for application/json ContentType.
 type SetChatDisabledJSONRequestBody = AdminConfigValue

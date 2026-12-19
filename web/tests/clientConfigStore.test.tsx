@@ -4,6 +4,7 @@ import {
   ClientConfigStore,
   clientConfigStateAtom,
   isClientConfigLoadedAtom,
+  isChatAvailableSelector,
   serverStatusState,
   accessTokenAtom,
   currentUserAtom,
@@ -104,6 +105,78 @@ describe('ClientConfigStore', () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
+  });
+
+  it.each([
+    { chatAllowOffline: false, chatDisabled: false, available: false },
+    { chatAllowOffline: true, chatDisabled: false, available: true },
+    { chatAllowOffline: true, chatDisabled: true, available: false },
+  ])('hydrates an offline visit with %o', async ({ chatAllowOffline, chatDisabled, available }) => {
+    localStorage.setItem('accessToken', 'saved-token');
+    hydrationWindow.statusHydration = JSON.stringify(makeEmptyServerStatus());
+    hydrationWindow.configHydration = JSON.stringify({
+      ...testConfig,
+      chatAllowOffline,
+      chatDisabled,
+    });
+    const store = renderStore(makeServices());
+
+    await waitFor(() => expect(store.get(accessTokenAtom)).toBe('saved-token'));
+    expect(store.get(appStateAtom)).toMatchObject({
+      chatAvailable: available,
+      videoAvailable: false,
+    });
+    expect(store.get(isChatAvailableSelector)).toBe(available);
+  });
+
+  it('enables offline chat when API config arrives after status', async () => {
+    localStorage.setItem('accessToken', 'saved-token');
+    hydrationWindow.statusHydration = JSON.stringify(makeEmptyServerStatus());
+    const services = makeServices();
+    services.configService.getConfig.mockResolvedValue({ ...testConfig, chatAllowOffline: true });
+    const store = renderStore(services);
+    expect(store.get(appStateAtom)).toMatchObject({ appLoading: false, chatAvailable: false });
+
+    await waitFor(() => expect(store.get(isChatAvailableSelector)).toBe(true));
+    expect(store.get(appStateAtom).videoAvailable).toBe(false);
+    act(() => {
+      mockSockets[0].handleMessage({ type: MessageType.ERROR_USER_DISABLED } as SocketEvent);
+    });
+    expect(store.get(isChatAvailableSelector)).toBe(false);
+    expect(store.get(appStateAtom).videoAvailable).toBe(false);
+  });
+
+  it.each([true, false])('respects chatAllowOffline=%s after goodbye', async chatAllowOffline => {
+    jest.useFakeTimers();
+    try {
+      localStorage.setItem('accessToken', 'saved-token');
+      hydrationWindow.configHydration = JSON.stringify({ ...testConfig, chatAllowOffline });
+      hydrationWindow.statusHydration = JSON.stringify(onlineStatus);
+      const services = makeServices();
+      services.statusService.getStatus.mockResolvedValue(makeEmptyServerStatus());
+      const store = renderStore(services);
+      expect(store.get(appStateAtom).videoAvailable).toBe(true);
+
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(5000);
+      });
+      expect(store.get(appStateAtom)).toMatchObject({ chatAvailable: true, videoAvailable: false });
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(300000);
+      });
+      expect(store.get(appStateAtom)).toMatchObject({
+        chatAvailable: chatAllowOffline,
+        videoAvailable: false,
+      });
+
+      services.statusService.getStatus.mockResolvedValue(onlineStatus);
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(5000);
+      });
+      expect(store.get(appStateAtom)).toMatchObject({ chatAvailable: true, videoAvailable: true });
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('fetches config and status from the API after mount and applies them', async () => {

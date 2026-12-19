@@ -144,17 +144,15 @@ func (s *Service) userMessageSent(eventData chatClientEvent) {
 	event.SetDefaults()
 	event.ClientID = eventData.client.Id
 
-	// Ignore empty messages
-	if event.Empty() {
+	// Chat may have been disabled after the client connected.
+	if event.Empty() || s.configRepository.GetChatDisabled() {
 		return
 	}
 
-	// Ignore if the stream has been offline
-	if !s.getStatus().Online && s.getStatus().LastDisconnectTime != nil {
-		disconnectedTime := s.getStatus().LastDisconnectTime.Time
-		if time.Since(disconnectedTime) > 5*time.Minute {
-			return
-		}
+	status := s.getStatus()
+	if !status.Online && status.LastDisconnectTime != nil &&
+		time.Since(status.LastDisconnectTime.Time) > 5*time.Minute && !s.configRepository.GetChatAllowOffline() {
+		return
 	}
 
 	event.User = s.userRepository.GetUserByToken(eventData.client.accessToken)

@@ -124,6 +124,14 @@ func (s *ServerInterfaceImpl) SetChatSlurFilterEnabledOptions(w http.ResponseWri
 	s.h.middleware.RequireAdminAuth(s.h.admin.SetChatSlurFilterEnabled)(w, r)
 }
 
+func (s *ServerInterfaceImpl) SetChatAllowOffline(w http.ResponseWriter, r *http.Request) {
+	s.h.middleware.RequireAdminAuth(s.h.admin.SetChatAllowOffline)(w, r)
+}
+
+func (s *ServerInterfaceImpl) SetChatAllowOfflineOptions(w http.ResponseWriter, r *http.Request) {
+	s.h.middleware.RequireAdminAuth(s.h.admin.SetChatAllowOffline)(w, r)
+}
+
 func (s *ServerInterfaceImpl) SetChatRequireAuthentication(w http.ResponseWriter, r *http.Request) {
 	s.h.middleware.RequireAdminAuth(s.h.admin.SetChatRequireAuthentication)(w, r)
 }
