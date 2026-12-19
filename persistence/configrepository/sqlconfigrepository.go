@@ -580,6 +580,21 @@ func (r *SqlConfigRepository) GetChatSlurFilterEnabled() bool {
 	return false
 }
 
+// SetChatAllowOffline sets whether chat is available while offline.
+func (r *SqlConfigRepository) SetChatAllowOffline(enabled bool) error {
+	return r.datastore.SetBool(chatAllowOfflineKey, enabled)
+}
+
+// GetChatAllowOffline reports whether chat is available while offline.
+func (r *SqlConfigRepository) GetChatAllowOffline() bool {
+	enabled, err := r.datastore.GetBool(chatAllowOfflineKey)
+	if err == nil {
+		return enabled
+	}
+
+	return false
+}
+
 // SetChatRequireAuthentication will set if authentication is required for chat.
 func (r *SqlConfigRepository) SetChatRequireAuthentication(enabled bool) error {
 	return r.datastore.SetBool(chatRequireAuthenticationKey, enabled)

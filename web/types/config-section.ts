@@ -173,6 +173,7 @@ export interface ConfigDetails {
   chatDisabled: boolean;
   chatSpamProtectionEnabled: boolean;
   chatSlurFilterEnabled: boolean;
+  chatAllowOffline: boolean;
   chatRequireAuthentication: boolean;
   federation: Federation;
   notifications: NotificationsConfig;

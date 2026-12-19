@@ -1,4 +1,4 @@
-import { FC, useContext, useEffect } from 'react';
+import { FC, useContext, useEffect, useState } from 'react';
 import { atom, useAtom, useSetAtom } from 'jotai';
 import { useMachine } from '@xstate/react';
 import { makeEmptyClientConfig, ClientConfig } from '../../interfaces/client-config.model';
@@ -166,6 +166,7 @@ export const ClientConfigStore: FC = () => {
 
   const [appState, appStateSend, appStateService] = useMachine(appStateModel);
   const [currentUser, setCurrentUser] = useAtom(currentUserAtom);
+  const [chatUserDisabled, setChatUserDisabled] = useState(false);
   const setChatAuthenticated = useSetAtom(chatAuthenticatedAtom);
   const [clientConfig, setClientConfig] = useAtom(clientConfigStateAtom);
   const setServerStatus = useSetAtom(serverStatusState);
@@ -187,6 +188,10 @@ export const ClientConfigStore: FC = () => {
     });
   };
   const sendEvent = (events: string[]) => {
+    // The machine only handles disabled users in its online state.
+    if (events.includes(AppStateEvent.ChatUserDisabled)) {
+      setChatUserDisabled(true);
+    }
     // xstate v5 sends single event objects, so fan out the batch.
     events.forEach(event => appStateSend({ type: event }));
   };
@@ -460,9 +465,17 @@ export const ClientConfigStore: FC = () => {
     }
   }, [accessToken]);
 
+  const chatDisabled = clientConfig.chatDisabled || chatUserDisabled;
+  const allowOffline = Boolean(clientConfig.chatAllowOffline);
   useEffect(() => {
     const applySnapshot = state => {
-      setAppState(metaForSnapshot(state));
+      const meta = metaForSnapshot(state);
+      if (chatDisabled) {
+        meta.chatAvailable = false;
+      } else if (state.matches({ ready: 'offline' })) {
+        meta.chatAvailable = allowOffline;
+      }
+      setAppState(meta);
     };
     const subscription = appStateService.subscribe(applySnapshot);
     // Sync the current snapshot too: the hydration effect above runs first
@@ -472,7 +485,7 @@ export const ClientConfigStore: FC = () => {
     // subscribe only fires on real transitions.
     applySnapshot(appStateService.getSnapshot());
     return () => subscription.unsubscribe();
-  }, []);
+  }, [appStateService, allowOffline, chatDisabled, setAppState]);
 
   return null;
 };
