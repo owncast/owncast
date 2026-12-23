@@ -144,6 +144,7 @@ const customJavascript = randomString();
 
 test('verify default config values', async () => {
 	const res = await request.get('/api/config');
+	expect(res.body.chatAllowOffline).toBe(false);
 	expect(res.body.name).toBe(defaultServerName);
 	expect(res.body.streamTitle).toBe(defaultStreamTitle);
 	expect(res.body.summary).toBe(`${defaultServerSummary}`);
@@ -156,6 +157,7 @@ test('verify default config values', async () => {
 test('verify default admin configuration', async () => {
 	const res = await getAdminResponse('serverconfig');
 
+	expect(res.body.chatAllowOffline).toBe(false);
 	expect(res.body.instanceDetails.name).toBe(defaultServerName);
 	expect(res.body.instanceDetails.summary).toBe(defaultServerSummary);
 	expect(res.body.instanceDetails.offlineMessage).toBe(defaultOfflineMessage);
@@ -340,6 +342,20 @@ test('disable search indexing', async () => {
 		'config/disablesearchindexing',
 		newDisableSearchIndexing,
 	);
+});
+
+test('only admins can enable offline chat and the value must be boolean', async () => {
+	const endpoint = 'config/chat/allowoffline';
+	await request.post('/api/admin/' + endpoint).send({ value: true }).expect(401);
+	await sendAdminRequest(endpoint, true);
+	await failAdminRequest(endpoint, 'false');
+	await failAdminRequest(endpoint, null);
+	expect((await getAdminResponse('serverconfig')).body.chatAllowOffline).toBe(true);
+	expect((await request.get('/api/config')).body.chatAllowOffline).toBe(true);
+
+	await sendAdminRequest(endpoint, false);
+	expect((await getAdminResponse('serverconfig')).body.chatAllowOffline).toBe(false);
+	expect((await request.get('/api/config')).body.chatAllowOffline).toBe(false);
 });
 
 test('set chat require authentication enabled', async () => {

@@ -1777,6 +1777,35 @@ paths:
       responses:
         '204':
           $ref: '#/components/responses/204'
+  /admin/config/chat/allowoffline:
+    post:
+      summary: Set whether chat is available offline
+      operationId: SetChatAllowOffline
+      tags: ['Internal', 'Admin', 'Chat']
+      security:
+        - BasicAuth: []
+      requestBody:
+        $ref: '#/components/requestBodies/AdminConfigValue'
+      responses:
+        '200':
+          description: Offline chat setting updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseAPIResponse'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401BasicAuth'
+        default:
+          $ref: '#/components/responses/Default'
+    options:
+      operationId: SetChatAllowOfflineOptions
+      x-internal: true
+      tags: ['Objects', 'Internal', 'Admin', 'Chat']
+      responses:
+        '204':
+          $ref: '#/components/responses/204'
   /admin/config/video/codec:
     post:
       summary: Set video codec
@@ -4318,6 +4347,8 @@ components:
           type: integer
         hideViewerCount:
           type: boolean
+        chatAllowOffline:
+          type: boolean
         chatDisabled:
           type: boolean
         chatRequireAuthentication:
@@ -4966,6 +4997,8 @@ components:
           type: string
         webServerPort:
           type: integer
+        chatAllowOffline:
+          type: boolean
         chatDisabled:
           type: boolean
         chatJoinMessagesEnabled:
