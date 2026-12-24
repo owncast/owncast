@@ -69,7 +69,15 @@ func (s *Service) userNameChanged(eventData chatClientEvent) {
 		return
 	}
 
+	const nameChangeErrMsg = "Unable to change your display name. Please try again."
+
 	savedUser := s.userRepository.GetUserByToken(eventData.client.accessToken)
+	if savedUser == nil {
+		log.Errorln("error getting user by token when changing username")
+		s.sendActionToClient(eventData.client, nameChangeErrMsg)
+		eventData.client.sendConnectedClientInfo()
+		return
+	}
 	oldName := savedUser.DisplayName
 
 	// Check that the new name is different from old.
@@ -78,9 +86,12 @@ func (s *Service) userNameChanged(eventData chatClientEvent) {
 		return
 	}
 
-	// Save the new name
-	if err := s.userRepository.ChangeUsername(eventData.client.User.ID, proposedUsername); err != nil {
+	// Save the new name.
+	if err := s.userRepository.ChangeUsername(savedUser.ID, proposedUsername); err != nil {
 		log.Errorln("error changing username", err)
+		s.sendActionToClient(eventData.client, nameChangeErrMsg)
+		eventData.client.sendConnectedClientInfo()
+		return
 	}
 
 	// Update the connected clients associated user with the new name
@@ -124,12 +135,14 @@ func (s *Service) userColorChanged(eventData chatClientEvent) {
 		return
 	}
 
-	// Save the new color
+	// Save the new color.
 	if err := s.userRepository.ChangeUserColor(eventData.client.User.ID, receivedEvent.NewColor); err != nil {
 		log.Errorln("error changing user display color", err)
+		eventData.client.sendConnectedClientInfo()
+		return
 	}
 
-	// Resend client's user info with new color, otherwise the name change dialog would still show the old color
+	// Resend client's user info with new color, otherwise the name change dialog would still show the old color.
 	eventData.client.User.DisplayColor = receivedEvent.NewColor
 	eventData.client.sendConnectedClientInfo()
 }
