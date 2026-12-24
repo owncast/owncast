@@ -1,13 +1,14 @@
-/* eslint-disable react/no-unescaped-entities */
 // import { BulbOutlined, LaptopOutlined, SaveOutlined } from '@ant-design/icons';
 import { Row, Col, Typography, Space, Statistic, Card, Alert, Spin } from 'antd';
 import { ReactElement, ReactNode, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { useTranslation } from 'next-export-i18n';
 import { fetchData, FETCH_INTERVAL, API_STREAM_HEALTH_METRICS } from '../../utils/apis';
 import { Chart } from '../../components/admin/Chart';
 import { StreamHealthOverview } from '../../components/admin/StreamHealthOverview';
 
 import { AdminLayout } from '../../components/layouts/AdminLayout';
+import { Localization } from '../../types/localization';
 
 // Lazy loaded components
 
@@ -41,6 +42,7 @@ const DescriptionBox = ({ title, description }: DescriptionBoxProps) => (
 );
 
 const StreamHealth = () => {
+  const { t } = useTranslation();
   const [errors, setErrors] = useState<TimedValue[]>([]);
   const [qualityVariantChanges, setQualityVariantChanges] = useState<TimedValue[]>([]);
 
@@ -102,13 +104,8 @@ const StreamHealth = () => {
 
   const noData = (
     <div>
-      <Typography.Title>Stream Performance</Typography.Title>
-      <Alert
-        type="info"
-        message="
-        Data has not yet been collected. Once a stream has begun and viewers are watching this page
-        will be available."
-      />
+      <Typography.Title>{t(Localization.Admin.StreamHealth.title)}</Typography.Title>
+      <Alert type="info" message={t(Localization.Admin.StreamHealth.noData)} />
       <Spin size="large">
         <div style={{ marginTop: '50px', height: '100px' }} />
       </Spin>
@@ -128,14 +125,14 @@ const StreamHealth = () => {
 
   const errorChart = [
     {
-      name: 'Errors',
+      name: t(Localization.Admin.StreamHealth.seriesErrors),
       color: '#B63FFF',
       data: errors,
       pointStyle: 'crossRot',
       pointRadius: 7,
     },
     {
-      name: 'Quality changes',
+      name: t(Localization.Admin.StreamHealth.seriesQualityChanges),
       color: '#2087E2',
       data: qualityVariantChanges,
     },
@@ -143,17 +140,17 @@ const StreamHealth = () => {
 
   const latencyChart = [
     {
-      name: 'Median stream latency',
+      name: t(Localization.Admin.StreamHealth.seriesMedianLatency),
       color: '#00FFFF',
       data: medianLatency,
     },
     {
-      name: 'Lowest stream latency',
+      name: t(Localization.Admin.StreamHealth.seriesLowestLatency),
       color: '#02FD0D',
       data: lowestLatency,
     },
     {
-      name: 'Highest stream latency',
+      name: t(Localization.Admin.StreamHealth.seriesHighestLatency),
       color: '#B63FFF',
       data: highestLatency,
     },
@@ -161,25 +158,25 @@ const StreamHealth = () => {
 
   const segmentDownloadDurationChart = [
     {
-      name: 'Max download duration',
+      name: t(Localization.Admin.StreamHealth.seriesMaxDownload),
       color: '#B63FFF',
       options: { radius: 2 },
       data: maximumSegmentDownloadDurations,
     },
     {
-      name: 'Median download duration',
+      name: t(Localization.Admin.StreamHealth.seriesMedianDownload),
       color: '#00FFFF',
       options: { radius: 2 },
       data: medianSegmentDownloadDurations,
     },
     {
-      name: 'Min download duration',
+      name: t(Localization.Admin.StreamHealth.seriesMinDownload),
       color: '#02FD0D',
       options: { radius: 2 },
       data: minimumSegmentDownloadDurations,
     },
     {
-      name: `Approximate limit`,
+      name: t(Localization.Admin.StreamHealth.seriesApproximateLimit),
       color: '#003FFF',
       data: medianSegmentDownloadDurations.map(item => ({
         time: item.time,
@@ -192,19 +189,19 @@ const StreamHealth = () => {
 
   const bitrateChart = [
     {
-      name: 'Lowest player speed',
+      name: t(Localization.Admin.StreamHealth.seriesLowestSpeed),
       color: '#B63FFF',
       data: minimumPlayerBitrate,
       options: { radius: 2 },
     },
     {
-      name: 'Median player speed',
+      name: t(Localization.Admin.StreamHealth.seriesMedianSpeed),
       color: '#00FFFF',
       data: medianPlayerBitrate,
       options: { radius: 2 },
     },
     {
-      name: 'Maximum player speed',
+      name: t(Localization.Admin.StreamHealth.seriesMaximumSpeed),
       color: '#02FD0D',
       data: maximumPlayerBitrate,
       options: { radius: 2 },
@@ -213,7 +210,7 @@ const StreamHealth = () => {
 
   availableBitrates.forEach(bitrate => {
     bitrateChart.push({
-      name: `Available bitrate`,
+      name: t(Localization.Admin.StreamHealth.seriesAvailableBitrate),
       color: '#003FFF',
       data: minimumPlayerBitrate.map(item => ({
         time: item.time,
@@ -248,12 +245,14 @@ const StreamHealth = () => {
   let speedError = null;
 
   if (currentSpeed !== 0 && currentSpeed < lowestVariant) {
-    bitrateError = `One of your viewers is playing your stream at ${currentSpeed}kbps, slower than ${lowestVariant}kbps, the lowest quality you made available. Consider adding a lower quality with a lower bitrate if the errors over time warrant this.`;
+    bitrateError = t(Localization.Admin.StreamHealth.lowBandwidthDescription, {
+      currentSpeed,
+      lowestVariant,
+    });
   }
 
   if (currentDownloadSeconds > segmentLength) {
-    speedError =
-      'Your viewers may be consuming your video slower than required. This may be due to slow networks or your latency configuration. You need to decrease the amount of time viewers are taking to consume your video. Consider adding a lower quality with a lower bitrate or experiment with increasing the latency buffer setting.';
+    speedError = t(Localization.Admin.StreamHealth.slowDownloadsDescription);
   }
 
   const errorStatColor = recentErrorCount > 0 ? '#B63FFF' : 'unset';
@@ -265,17 +264,9 @@ const StreamHealth = () => {
   };
   return (
     <>
-      <Typography.Title>Stream Performance</Typography.Title>
-      <Typography.Paragraph>
-        This tool hopes to help you identify and troubleshoot problems you may be experiencing with
-        your stream. It aims to aggregate experiences across your viewers, meaning one viewer with
-        an exceptionally bad experience may throw off numbers for the whole, especially with a low
-        number of viewers.
-      </Typography.Paragraph>
-      <Typography.Paragraph>
-        The data is only collected by those using the Owncast web interface and is unable to gain
-        insight into external players people may be using such as VLC, MPV, QuickTime, etc.
-      </Typography.Paragraph>
+      <Typography.Title>{t(Localization.Admin.StreamHealth.title)}</Typography.Title>
+      <Typography.Paragraph>{t(Localization.Admin.StreamHealth.intro)}</Typography.Paragraph>
+      <Typography.Paragraph>{t(Localization.Admin.StreamHealth.introPlayers)}</Typography.Paragraph>
       <Space direction="vertical" size="middle">
         <Row justify="space-around">
           <Col style={{ width: '100%' }}>
@@ -291,7 +282,7 @@ const StreamHealth = () => {
             <Card type="inner">
               <div style={statStyle}>
                 <Statistic
-                  title="Viewer Playback Speed"
+                  title={t(Localization.Admin.StreamHealth.statPlaybackSpeed)}
                   value={(currentSpeed ?? 0).toString()}
                   prefix={<WifiOutlined style={{ marginRight: '5px' }} />}
                   precision={0}
@@ -305,11 +296,11 @@ const StreamHealth = () => {
               <Card type="inner">
                 <div style={statStyle}>
                   <Statistic
-                    title="Viewer Latency"
+                    title={t(Localization.Admin.StreamHealth.viewerLatency)}
                     value={latencyStat}
                     prefix={<ClockCircleOutlined style={{ marginRight: '5px' }} />}
                     precision={0}
-                    suffix="seconds"
+                    suffix={t(Localization.Admin.StreamHealth.unitSeconds)}
                   />
                 </div>
               </Card>
@@ -319,7 +310,7 @@ const StreamHealth = () => {
             <Card type="inner">
               <div style={statStyle}>
                 <Statistic
-                  title="Recent Playback Errors"
+                  title={t(Localization.Admin.StreamHealth.statErrors)}
                   value={recentErrorCount || 0}
                   valueStyle={{ color: errorStatColor }}
                   prefix={<WarningOutlined style={{ marginRight: '5px' }} />}
@@ -332,55 +323,51 @@ const StreamHealth = () => {
 
         <Card>
           <DescriptionBox
-            title="Video Segment Download"
+            title={t(Localization.Admin.StreamHealth.segmentTitle)}
             description={
               <>
                 <Typography.Paragraph>
-                  Once a video segment takes too long to download a viewer will experience
-                  buffering. If you see slow downloads you should offer a lower quality for your
-                  viewers, or find other ways, possibly an external storage provider, a CDN or a
-                  faster network, to improve your stream quality. Increasing your latency buffer can
-                  also help for some viewers.
+                  {t(Localization.Admin.StreamHealth.segmentDescription)}
                 </Typography.Paragraph>
                 <Typography.Paragraph>
-                  In short, once the pink line consistently gets near the blue line, your stream is
-                  likely experiencing problems for viewers.
+                  {t(Localization.Admin.StreamHealth.segmentInShort)}
                 </Typography.Paragraph>
               </>
             }
           />
           {speedError && (
-            <Alert message="Slow downloads" description={speedError} type="error" showIcon />
+            <Alert
+              message={t(Localization.Admin.StreamHealth.slowDownloadsTitle)}
+              description={speedError}
+              type="error"
+              showIcon
+            />
           )}
           <Chart
             title="Seconds"
             dataCollections={segmentDownloadDurationChart}
             color="#FF7700"
-            unit="seconds"
+            unit={t(Localization.Admin.StreamHealth.unitSeconds)}
             yLogarithmic
           />
         </Card>
         <Card>
           <DescriptionBox
-            title="Player Network Speed"
+            title={t(Localization.Admin.StreamHealth.networkTitle)}
             description={
               <>
                 <Typography.Paragraph>
-                  The playback bitrate of your viewers. Once somebody's bitrate drops below the
-                  lowest video variant bitrate they will experience buffering. If you see viewers
-                  with slow connections trying to play your video you should consider offering an
-                  additional, lower quality.
+                  {t(Localization.Admin.StreamHealth.networkDescription)}
                 </Typography.Paragraph>
                 <Typography.Paragraph>
-                  In short, once the pink line gets near the lowest blue line, your stream is likely
-                  experiencing problems for at least one of your viewers.
+                  {t(Localization.Admin.StreamHealth.networkInShort)}
                 </Typography.Paragraph>
               </>
             }
           />
           {bitrateError && (
             <Alert
-              message="Low bandwidth viewers"
+              message={t(Localization.Admin.StreamHealth.lowBandwidthTitle)}
               description={bitrateError}
               type="error"
               showIcon
@@ -396,17 +383,13 @@ const StreamHealth = () => {
         </Card>
         <Card>
           <DescriptionBox
-            title="Errors and Quality Changes"
+            title={t(Localization.Admin.StreamHealth.errorsTitle)}
             description={
               <>
                 <Typography.Paragraph>
-                  Recent number of errors, including buffering, and quality changes from across all
-                  your viewers. Errors can occur for many reasons, including browser issues,
-                  plugins, wifi problems, and they don't all represent fatal issues or something you
-                  have control over.
+                  {t(Localization.Admin.StreamHealth.errorsDescription)}
                 </Typography.Paragraph>
-                A quality change is not necessarily a negative thing, but if it's excessive and
-                coinciding with errors you should consider adding another quality variant.
+                {t(Localization.Admin.StreamHealth.qualityChangesDescription)}
                 <Typography.Paragraph />
               </>
             }
@@ -415,10 +398,15 @@ const StreamHealth = () => {
         </Card>
         <Card>
           <DescriptionBox
-            title="Viewer Latency"
-            description="An approximate number of seconds that your viewers are behind your live video. The largest cause of latency spikes is buffering. High latency itself is not a problem, and optimizing for low latency can result in buffering, resulting in even higher latency."
+            title={t(Localization.Admin.StreamHealth.viewerLatency)}
+            description={t(Localization.Admin.StreamHealth.latencyDescription)}
           />
-          <Chart title="Seconds" dataCollections={latencyChart} color="#FF7700" unit="seconds" />
+          <Chart
+            title="Seconds"
+            dataCollections={latencyChart}
+            color="#FF7700"
+            unit={t(Localization.Admin.StreamHealth.unitSeconds)}
+          />
         </Card>
       </Space>
     </>
