@@ -3,10 +3,12 @@
 import { useState, ReactNode, FC } from 'react';
 import { Tooltip } from 'antd';
 import { format } from 'date-fns';
+import { useTranslation } from 'next-export-i18n';
 
 import { UserDetailsModal } from './UserDetailsModal';
 
 import { User, UserConnectionInfo } from '../../types/chat';
+import { Localization } from '../../types/localization';
 
 export type UserPopoverProps = {
   user: User;
@@ -15,6 +17,7 @@ export type UserPopoverProps = {
 };
 
 export const UserPopover: FC<UserPopoverProps> = ({ user, connectionInfo = null, children }) => {
+  const { t } = useTranslation();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const handleShowModal = () => {
     setIsModalOpen(true);
@@ -30,15 +33,15 @@ export const UserPopover: FC<UserPopoverProps> = ({ user, connectionInfo = null,
       <Tooltip
         title={
           <>
-            Created at: {createdAtDate}.
-            <br /> Click for more info.
+            {t(Localization.Admin.UserPopover.createdAt, { date: createdAtDate })}
+            <br /> {t(Localization.Admin.UserPopover.moreInfo)}
           </>
         }
         placement="bottomLeft"
       >
         <button
           type="button"
-          aria-label="Display more details about this user"
+          aria-label={t(Localization.Admin.UserPopover.showDetails)}
           className="user-item-container"
           onClick={handleShowModal}
         >

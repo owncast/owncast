@@ -7,6 +7,7 @@ import { FC } from 'react';
 import { Divider, Modal, Typography, Row, Col, Space } from 'antd';
 import { format, formatDistanceToNow } from 'date-fns';
 import { uniq } from 'lodash';
+import { useTranslation } from 'next-export-i18n';
 
 import { BanUserButton } from './BanUserButton';
 import { ModeratorUserButton } from './ModeratorUserButton';
@@ -14,6 +15,7 @@ import { ModeratorUserButton } from './ModeratorUserButton';
 import { User, UserConnectionInfo } from '../../types/chat';
 import { Localization } from '../../types/localization';
 import { formatDisplayDate, formatUAstring } from '../../utils/format';
+import { translateWithNode } from '../../utils/translateWithNode';
 import { Translation } from '../ui/Translation/Translation';
 
 export type UserDetailsModalProps = {
@@ -29,6 +31,7 @@ export const UserDetailsModal: FC<UserDetailsModalProps> = ({
   onClose,
   connectionInfo = null,
 }) => {
+  const { t } = useTranslation();
   const { displayName, createdAt, previousNames, nameChangedAt, disabledAt, disabledReason } = user;
   const { connectedAt, messageCount, userAgent } = connectionInfo || {};
 
@@ -51,31 +54,35 @@ export const UserDetailsModal: FC<UserDetailsModalProps> = ({
     <Modal
       destroyOnClose
       width={600}
-      cancelText="Close"
+      cancelText={t(Localization.Admin.UserDetailsModal.close)}
       okButtonProps={{ style: { display: 'none' } }}
-      title={`User details: ${displayName}`}
+      title={translateWithNode(t, Localization.Admin.UserDetailsModal.title, 'name', displayName)}
       open={open}
       onOk={onClose}
       onCancel={onClose}
     >
       <div className="user-details">
         <Typography.Title level={4}>{displayName}</Typography.Title>
-        <p className="created-at">User created at {createdAtDate}.</p>
+        <p className="created-at">
+          {t(Localization.Admin.UserDetailsModal.createdAt, { date: createdAtDate })}
+        </p>
         <Row gutter={16}>
           {connectionInfo && (
             <Col md={lastNameChangeDate ? 12 : 24}>
               <Typography.Title level={5}>
-                This user is currently connected to Chat.
+                {t(Localization.Admin.UserDetailsModal.connectedToChat)}
               </Typography.Title>
               <ul className="connection-info">
                 <li>
-                  <strong>Active for:</strong> {formatDistanceToNow(new Date(connectedAt))}
+                  <strong>{t(Localization.Admin.UserDetailsModal.activeFor)}</strong>{' '}
+                  {formatDistanceToNow(new Date(connectedAt))}
                 </li>
                 <li>
-                  <strong>Messages sent:</strong> {messageCount}
+                  <strong>{t(Localization.Admin.UserDetailsModal.messagesSent)}</strong>{' '}
+                  {messageCount}
                 </li>
                 <li>
-                  <strong>User Agent:</strong>
+                  <strong>{t(Localization.Admin.UserDetailsModal.userAgent)}</strong>
                   <br />
                   {formatUAstring(userAgent)}
                 </li>
@@ -84,12 +91,16 @@ export const UserDetailsModal: FC<UserDetailsModalProps> = ({
           )}
           {lastNameChangeDate && (
             <Col md={connectionInfo ? 12 : 24}>
-              <Typography.Title level={5}>This user is also seen as:</Typography.Title>
+              <Typography.Title level={5}>
+                {t(Localization.Admin.UserDetailsModal.alsoSeenAs)}
+              </Typography.Title>
               <ul className="previous-names-list">
                 {uniq(nameList).map((name, index) => (
                   <li className={index === 0 ? 'latest' : ''}>
                     <span className="user-name-item">{name}</span>
-                    {index === 0 ? ` (Changed ${lastNameChangeDuration} ago)` : ''}
+                    {index === 0
+                      ? ` ${t(Localization.Admin.UserDetailsModal.changedAgo, { duration: lastNameChangeDuration })}`
+                      : ''}
                   </li>
                 ))}
               </ul>
@@ -100,7 +111,12 @@ export const UserDetailsModal: FC<UserDetailsModalProps> = ({
         <Space direction="horizontal">
           {disabledAt ? (
             <>
-              This user was banned on <code>{formatDisplayDate(disabledAt)}</code>.
+              {translateWithNode(
+                t,
+                Localization.Admin.UserDetailsModal.bannedOn,
+                'date',
+                <code>{formatDisplayDate(disabledAt)}</code>,
+              )}
               {disabledReason && (
                 <p>
                   <strong>
@@ -114,14 +130,19 @@ export const UserDetailsModal: FC<UserDetailsModalProps> = ({
                 </p>
               )}
               <BanUserButton
-                label="Unban this user"
+                label={t(Localization.Admin.UserDetailsModal.unbanThisUser)}
                 user={user}
                 isEnabled={false}
                 onClick={onClose}
               />
             </>
           ) : (
-            <BanUserButton label="Ban this user" user={user} isEnabled onClick={onClose} />
+            <BanUserButton
+              label={t(Localization.Admin.UserDetailsModal.banThisUser)}
+              user={user}
+              isEnabled
+              onClick={onClose}
+            />
           )}
           <ModeratorUserButton user={user} onClick={onClose} />
         </Space>

@@ -684,6 +684,71 @@ export const Localization = {
         authGate: 'Admin.Plugins.PermissionNames.authGate',
       },
     },
+
+    // Per-user Actions menu and its confirmation dialogs
+    UserActions: {
+      actions: 'Admin.UserActions.actions',
+      addModerator: 'Admin.UserActions.addModerator',
+      removeModerator: 'Admin.UserActions.removeModerator',
+      banUser: 'Admin.UserActions.banUser',
+      unbanUser: 'Admin.UserActions.unbanUser',
+      deleteUser: 'Admin.UserActions.deleteUser',
+      confirmAddModerator: 'Admin.UserActions.confirmAddModerator',
+      confirmRemoveModerator: 'Admin.UserActions.confirmRemoveModerator',
+      confirmBan: 'Admin.UserActions.confirmBan',
+      confirmUnban: 'Admin.UserActions.confirmUnban',
+      confirmDelete: 'Admin.UserActions.confirmDelete',
+      okAdd: 'Admin.UserActions.okAdd',
+      okRemove: 'Admin.UserActions.okRemove',
+      okBan: 'Admin.UserActions.okBan',
+      okUnban: 'Admin.UserActions.okUnban',
+      okDelete: 'Admin.UserActions.okDelete',
+    },
+
+    // Ban/unban button and its confirmation dialog
+    BanUserButton: {
+      ban: 'Admin.BanUserButton.ban',
+      unban: 'Admin.BanUserButton.unban',
+      confirmBanTitle: 'Admin.BanUserButton.confirmBanTitle',
+      confirmUnbanTitle: 'Admin.BanUserButton.confirmUnbanTitle',
+      confirmBan: 'Admin.BanUserButton.confirmBan',
+      confirmUnban: 'Admin.BanUserButton.confirmUnban',
+      okBan: 'Admin.BanUserButton.okBan',
+    },
+
+    // Add/remove moderator button and its confirmation dialog
+    ModeratorUserButton: {
+      add: 'Admin.ModeratorUserButton.add',
+      remove: 'Admin.ModeratorUserButton.remove',
+      confirmAddTitle: 'Admin.ModeratorUserButton.confirmAddTitle',
+      confirmRemoveTitle: 'Admin.ModeratorUserButton.confirmRemoveTitle',
+      confirmAdd: 'Admin.ModeratorUserButton.confirmAdd',
+      confirmRemove: 'Admin.ModeratorUserButton.confirmRemove',
+      okRemove: 'Admin.ModeratorUserButton.okRemove',
+    },
+
+    // User details window
+    UserDetailsModal: {
+      title: 'Admin.UserDetailsModal.title',
+      close: 'Admin.UserDetailsModal.close',
+      createdAt: 'Admin.UserDetailsModal.createdAt',
+      connectedToChat: 'Admin.UserDetailsModal.connectedToChat',
+      activeFor: 'Admin.UserDetailsModal.activeFor',
+      messagesSent: 'Admin.UserDetailsModal.messagesSent',
+      userAgent: 'Admin.UserDetailsModal.userAgent',
+      alsoSeenAs: 'Admin.UserDetailsModal.alsoSeenAs',
+      changedAgo: 'Admin.UserDetailsModal.changedAgo',
+      bannedOn: 'Admin.UserDetailsModal.bannedOn',
+      banThisUser: 'Admin.UserDetailsModal.banThisUser',
+      unbanThisUser: 'Admin.UserDetailsModal.unbanThisUser',
+    },
+
+    // Tooltip on a user's name
+    UserPopover: {
+      createdAt: 'Admin.UserPopover.createdAt',
+      moreInfo: 'Admin.UserPopover.moreInfo',
+      showDetails: 'Admin.UserPopover.showDetails',
+    },
   },
 
   /**
