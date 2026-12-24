@@ -1,11 +1,14 @@
-// This package utilizes the MaxMind GeoLite2 GeoIP database https://dev.maxmind.com/geoip/geoip2/geolite2/.
-// You must provide your own copy of this database for it to work.
+// This package utilizes a city GeoIP database in MMDB format: the MaxMind
+// GeoLite2 GeoIP database https://dev.maxmind.com/geoip/geoip2/geolite2/ or the
+// IP2Location DB11 database https://lite.ip2location.com.
+// You must provide your own copy of one of these databases for it to work.
 // Read more about how this works at http://owncast.online/docs/geoip
 
 package geoip
 
 import (
 	"net"
+	"os"
 	"sync"
 	"sync/atomic"
 
@@ -13,7 +16,29 @@ import (
 	log "github.com/sirupsen/logrus"
 )
 
-const geoIPDatabasePath = "data/GeoLite2-City.mmdb"
+// geoIPDatabasePaths lists the city databases this package can read, in the
+// order they are tried. The MaxMind GeoLite2 City database comes first so an
+// existing setup keeps using the file it already has. The IP2Location DB11
+// database in MMDB format uses the same GeoLite2 City layout, so it is read
+// the same way. Both the free LITE edition and the commercial edition share
+// that format.
+var geoIPDatabasePaths = []string{
+	"data/GeoLite2-City.mmdb",
+	"data/IP2LOCATION-LITE-DB11.MMDB",
+	"data/IP2LOCATION-DB11.MMDB",
+}
+
+// findGeoIPDatabasePath returns the first database in geoIPDatabasePaths that
+// exists, or the GeoLite2 City path when none of them does.
+func findGeoIPDatabasePath() string {
+	for _, path := range geoIPDatabasePaths {
+		if _, err := os.Stat(path); err == nil {
+			return path
+		}
+	}
+
+	return geoIPDatabasePaths[0]
+}
 
 // Client can look up geography information for IP addresses.
 type Client struct {
@@ -60,7 +85,7 @@ func (c *Client) fetchGeoForIP(ip string) *GeoDetails {
 		return nil
 	}
 
-	db, err := geoip2.Open(geoIPDatabasePath)
+	db, err := geoip2.Open(findGeoIPDatabasePath())
 	if err != nil {
 		log.Traceln("GeoIP support is disabled. visit https://owncast.online/docs/geoip to learn how to enable.", err)
 		atomic.StoreInt32(&c.enabled, 0)
