@@ -3,6 +3,7 @@ import { Table, Avatar, Button, Tabs } from 'antd';
 import { ColumnsType, SortOrder } from 'antd/lib/table/interface';
 import { format } from 'date-fns';
 import dynamic from 'next/dynamic';
+import { useTranslation } from 'next-export-i18n';
 import { ServerStatusContext } from '../../../utils/server-status-context';
 import {
   FOLLOWERS,
@@ -15,6 +16,8 @@ import {
 import { isEmptyObject } from '../../../utils/format';
 
 import { AdminLayout } from '../../../components/layouts/AdminLayout';
+import { Translation } from '../../../components/ui/Translation/Translation';
+import { Localization } from '../../../types/localization';
 
 // Lazy loaded components
 
@@ -60,6 +63,7 @@ const FollowersTable = ({ data, tableColumns, totalCount, setCurrentPage }) => (
 );
 
 export default function FediverseFollowers() {
+  const { t } = useTranslation();
   const [followersPending, setFollowersPending] = useState<Follower[]>([]);
   const [followersBlocked, setFollowersBlocked] = useState<Follower[]>([]);
   const [followers, setFollowers] = useState<Follower[]>([]);
@@ -121,7 +125,7 @@ export default function FediverseFollowers() {
       render: image => <Avatar size={40} src={image || '/img/logo.svg'} />,
     },
     {
-      title: 'Name',
+      title: t(Localization.Admin.FediverseFollowers.columnName),
       dataIndex: 'name',
       key: 'name',
       render: (_, follower) => (
@@ -131,7 +135,7 @@ export default function FediverseFollowers() {
       ),
     },
     {
-      title: 'URL',
+      title: t(Localization.Admin.FediverseFollowers.columnUrl),
       dataIndex: 'link',
       key: 'link',
       render: (_, follower) => (
@@ -199,7 +203,7 @@ export default function FediverseFollowers() {
   const pendingColumns: ColumnsType<Follower> = [...columns];
   pendingColumns.unshift(
     {
-      title: 'Approve',
+      title: t(Localization.Admin.FediverseFollowers.columnApprove),
       dataIndex: null,
       key: null,
       render: request => (
@@ -214,14 +218,14 @@ export default function FediverseFollowers() {
       width: 50,
     },
     {
-      title: 'Reject',
+      title: t(Localization.Admin.FediverseFollowers.columnReject),
       dataIndex: null,
       key: null,
       render: request => (
         <Button
           type="primary"
           danger
-          title="Reject and block this request"
+          title={t(Localization.Admin.FediverseFollowers.rejectTooltip)}
           icon={<StopOutlined />}
           onClick={() => {
             rejectFollowRequest(request);
@@ -233,7 +237,7 @@ export default function FediverseFollowers() {
   );
 
   pendingColumns.push({
-    title: 'Requested',
+    title: t(Localization.Admin.FediverseFollowers.columnRequested),
     dataIndex: 'timestamp',
     key: 'requested',
     width: 200,
@@ -248,7 +252,7 @@ export default function FediverseFollowers() {
 
   const blockedColumns: ColumnsType<Follower> = [...columns];
   blockedColumns.unshift({
-    title: 'Approve',
+    title: t(Localization.Admin.FediverseFollowers.columnApprove),
     dataIndex: null,
     key: null,
     render: request => (
@@ -266,7 +270,7 @@ export default function FediverseFollowers() {
 
   blockedColumns.push(
     {
-      title: 'Requested',
+      title: t(Localization.Admin.FediverseFollowers.columnRequested),
       dataIndex: 'timestamp',
       key: 'requested',
       width: 200,
@@ -279,7 +283,7 @@ export default function FediverseFollowers() {
       defaultSortOrder: 'descend' as SortOrder,
     },
     {
-      title: 'Rejected/Blocked',
+      title: t(Localization.Admin.FediverseFollowers.columnRejectedBlocked),
       dataIndex: 'timestamp',
       key: 'disabled_at',
       width: 200,
@@ -297,7 +301,7 @@ export default function FediverseFollowers() {
 
   followersColumns.push(
     {
-      title: 'Added',
+      title: t(Localization.Admin.FediverseFollowers.columnAdded),
       dataIndex: 'timestamp',
       key: 'timestamp',
       width: 200,
@@ -310,12 +314,12 @@ export default function FediverseFollowers() {
       defaultSortOrder: 'descend' as SortOrder,
     },
     {
-      title: 'Remove',
+      title: t(Localization.Admin.FediverseFollowers.columnRemove),
       dataIndex: null,
       key: 'remove',
       render: request => (
         <Button
-          title="Remove this follower (they can follow again)"
+          title={t(Localization.Admin.FediverseFollowers.removeTooltip)}
           icon={<DeleteOutlined />}
           onClick={() => {
             removeFollower(request);
@@ -325,14 +329,14 @@ export default function FediverseFollowers() {
       width: 50,
     },
     {
-      title: 'Block',
+      title: t(Localization.Admin.FediverseFollowers.columnBlock),
       dataIndex: null,
       key: 'block',
       render: request => (
         <Button
           type="primary"
           danger
-          title="Block this follower (prevents them from following again)"
+          title={t(Localization.Admin.FediverseFollowers.blockTooltip)}
           icon={<StopOutlined />}
           onClick={() => {
             rejectFollowRequest(request);
@@ -343,10 +347,14 @@ export default function FediverseFollowers() {
     },
   );
 
-  const followersTabTitle = <span>Followers {totalCount > 0 && `(${totalCount})`}</span>;
+  const followersTabTitle = (
+    <span>
+      {t(Localization.Admin.FediverseFollowers.tabFollowers)} {totalCount > 0 && `(${totalCount})`}
+    </span>
+  );
   const followersTab = (
     <>
-      <p>The following accounts get notified when you go live or send a post.</p>
+      <p>{t(Localization.Admin.FediverseFollowers.followersDescription)}</p>
       <FollowersTable
         data={followers}
         tableColumns={followersColumns}
@@ -357,16 +365,20 @@ export default function FediverseFollowers() {
   );
 
   const pendingRequestsTabTitle = (
-    <span>Requests {followersPending.length > 0 && `(${followersPending.length})`}</span>
+    <span>
+      {t(Localization.Admin.FediverseFollowers.tabRequests)}{' '}
+      {followersPending.length > 0 && `(${followersPending.length})`}
+    </span>
   );
   const pendingRequestsTab = (
     <>
       <p>
-        The following people are requesting to follow your Owncast server on the{' '}
-        <a href="https://en.wikipedia.org/wiki/Fediverse" target="_blank" rel="noopener noreferrer">
-          Fediverse
-        </a>{' '}
-        and be alerted to when you go live. Each must be approved.
+        <Translation
+          translationKey={Localization.Admin.FediverseFollowers.requestsDescription}
+          defaultText={
+            'The following people are requesting to follow your Owncast server on the <a href="https://en.wikipedia.org/wiki/Fediverse" target="_blank" rel="noopener noreferrer">Fediverse</a> and be alerted to when you go live. Each must be approved.'
+          }
+        />
       </p>
       <Table
         dataSource={followersPending}
@@ -378,14 +390,14 @@ export default function FediverseFollowers() {
   );
 
   const blockedTabTitle = (
-    <span>Blocked {followersBlocked.length > 0 && `(${followersBlocked.length})`}</span>
+    <span>
+      {t(Localization.Admin.FediverseFollowers.tabBlocked)}{' '}
+      {followersBlocked.length > 0 && `(${followersBlocked.length})`}
+    </span>
   );
   const blockedTab = (
     <>
-      <p>
-        The following people were either rejected or blocked by you. You can approve them as a
-        follower.
-      </p>
+      <p>{t(Localization.Admin.FediverseFollowers.blockedDescription)}</p>
       <p>
         <Table
           dataSource={followersBlocked}

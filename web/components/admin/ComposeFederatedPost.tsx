@@ -1,8 +1,10 @@
 import { FC, useState } from 'react';
 
 import { Button, Input, Modal } from 'antd';
+import { useTranslation } from 'next-export-i18n';
 import { STATUS_ERROR, STATUS_SUCCESS } from '../../utils/input-statuses';
 import { fetchData, FEDERATION_MESSAGE_SEND } from '../../utils/apis';
+import { Localization } from '../../types/localization';
 
 const { TextArea } = Input;
 
@@ -12,6 +14,7 @@ export type ComposeFederatedPostProps = {
 };
 
 export const ComposeFederatedPost: FC<ComposeFederatedPostProps> = ({ open, handleClose }) => {
+  const { t } = useTranslation();
   const [content, setContent] = useState('');
   const [postPending, setPostPending] = useState(false);
   const [postSuccessState, setPostSuccessState] = useState(null);
@@ -52,26 +55,32 @@ export const ComposeFederatedPost: FC<ComposeFederatedPostProps> = ({ open, hand
     <Modal
       destroyOnClose
       width={600}
-      title="Post to Followers"
+      title={t(Localization.Admin.ComposeFederatedPost.title)}
       open={open}
       onCancel={handleClose}
       footer={[
-        <Button onClick={() => handleClose()}>Cancel</Button>,
+        <Button onClick={() => handleClose()}>
+          {t(Localization.Admin.ComposeFederatedPost.cancel)}
+        </Button>,
         <Button
           type="primary"
           onClick={sendButtonClicked}
           disabled={postPending || postSuccessState}
           loading={postPending}
         >
-          {postSuccessState?.toUpperCase() || 'Post'}
+          {postSuccessState
+            ? t(
+                postSuccessState === STATUS_SUCCESS
+                  ? Localization.Admin.ComposeFederatedPost.statusSuccess
+                  : Localization.Admin.ComposeFederatedPost.statusError,
+              ).toUpperCase()
+            : t(Localization.Admin.ComposeFederatedPost.post)}
         </Button>,
       ]}
     >
-      <h3>
-        Tell the world about your future streaming plans or let your followers know to tune in.
-      </h3>
+      <h3>{t(Localization.Admin.ComposeFederatedPost.description)}</h3>
       <TextArea
-        placeholder="I'm still live, come join me!"
+        placeholder={t(Localization.Admin.ComposeFederatedPost.placeholder)}
         size="large"
         showCount
         maxLength={500}
