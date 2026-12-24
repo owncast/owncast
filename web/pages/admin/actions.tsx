@@ -378,41 +378,45 @@ const Actions = () => {
       ),
     },
     {
-      title: 'Name',
+      title: t(Localization.Admin.Actions.columnName),
       dataIndex: 'title',
       key: 'title',
     },
     {
-      title: 'Description',
+      title: t(Localization.Admin.Actions.columnDescription),
       dataIndex: 'description',
       key: 'description',
     },
     {
-      title: 'URL / Embed',
+      title: t(Localization.Admin.Actions.columnUrl),
       key: 'url',
       dataIndex: 'url',
-      render: (_, record) => (record.html ? 'HTML embed' : record.url),
+      render: (_, record) => (record.html ? t(Localization.Admin.Actions.htmlEmbed) : record.url),
     },
     {
-      title: 'Icon',
+      title: t(Localization.Admin.Actions.columnIcon),
       dataIndex: 'icon',
       key: 'icon',
       render: (url: string) => (url ? <img style={{ width: '2vw' }} src={url} alt="" /> : null),
     },
     {
-      title: 'Color',
+      title: t(Localization.Admin.Actions.columnColor),
       dataIndex: 'color',
       key: 'color',
       render: (color: string) =>
         color ? <div style={{ backgroundColor: color, height: '30px' }}>{color}</div> : null,
     },
     {
-      title: 'Opens',
+      title: t(Localization.Admin.Actions.columnOpens),
       key: 'openExternally',
       dataIndex: 'openExternally',
       // Note: embeds will always open in the same tab / in a modal
       render: (openExternally: boolean, record) =>
-        !openExternally || record.html ? 'In the same tab' : 'In a new tab',
+        t(
+          !openExternally || record.html
+            ? Localization.Admin.Actions.opensSameTab
+            : Localization.Admin.Actions.opensNewTab,
+        ),
     },
   ];
 
@@ -425,15 +429,7 @@ const Actions = () => {
         <Translation translationKey={Localization.Admin.Actions.description} />
       </Paragraph>
       <Paragraph>
-        <Translation translationKey={Localization.Admin.Actions.readMoreLink} />{' '}
-        <a
-          href="https://owncast.online/thirdparty/?source=admin"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          our documentation
-        </a>
-        .
+        <Translation translationKey={Localization.Admin.Actions.readMoreDocs} />
       </Paragraph>
 
       <Table

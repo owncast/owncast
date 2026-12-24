@@ -7,6 +7,7 @@ import { format } from 'date-fns';
 import dynamic from 'next/dynamic';
 import { useTranslation } from 'next-export-i18n';
 import { MessageType } from '../../../types/chat';
+import { Localization } from '../../../types/localization';
 import {
   CHAT_HISTORY,
   fetchData,
@@ -155,7 +156,7 @@ export default function Chat() {
 
   const chatColumns: ColumnsType<MessageType> = [
     {
-      title: t('Time'),
+      title: t(Localization.Admin.ChatMessages.columnTime),
       dataIndex: 'timestamp',
       key: 'timestamp',
       className: 'timestamp-col',
@@ -168,7 +169,7 @@ export default function Chat() {
       width: 90,
     },
     {
-      title: t('User'),
+      title: t(Localization.Admin.ChatMessages.columnUser),
       dataIndex: 'user',
       key: 'user',
       className: 'name-col',
@@ -184,7 +185,7 @@ export default function Chat() {
       width: 110,
     },
     {
-      title: t('Message'),
+      title: t(Localization.Admin.ChatMessages.columnMessage),
       dataIndex: 'body',
       key: 'body',
       className: 'message-col',
@@ -203,8 +204,8 @@ export default function Chat() {
       key: 'hiddenAt',
       className: 'toggle-col',
       filters: [
-        { text: t('Visible messages'), value: true },
-        { text: t('Hidden messages'), value: false },
+        { text: t(Localization.Admin.ChatMessages.filterVisible), value: true },
+        { text: t(Localization.Admin.ChatMessages.filterHidden), value: false },
       ],
       onFilter: (value, record) => record.visible === value,
       render: (hiddenAt, record) => (
@@ -221,12 +222,10 @@ export default function Chat() {
 
   return (
     <div className="chat-messages">
-      <Title>{t('Chat Messages')}</Title>
-      <p>{t('Manage the messages from viewers that show up on your stream.')}</p>
+      <Title>{t(Localization.Admin.ChatMessages.title)}</Title>
+      <p>{t(Localization.Admin.ChatMessages.description)}</p>
       <div className={bulkDivClasses}>
-        <span className="label">
-          {t('Check multiple messages to change their visibility to:')}{' '}
-        </span>
+        <span className="label">{t(Localization.Admin.ChatMessages.bulkLabel)} </span>
 
         <Button
           type="primary"
@@ -238,7 +237,7 @@ export default function Chat() {
           disabled={!selectedRowKeys.length || (bulkAction && bulkAction !== 'show')}
           onClick={handleSubmitBulkShow}
         >
-          {t('Show')}
+          {t(Localization.Admin.ChatMessages.show)}
         </Button>
         <Button
           type="primary"
@@ -250,7 +249,7 @@ export default function Chat() {
           disabled={!selectedRowKeys.length || (bulkAction && bulkAction !== 'hide')}
           onClick={handleSubmitBulkHide}
         >
-          {t('Hide')}
+          {t(Localization.Admin.ChatMessages.hide)}
         </Button>
       </div>
       <Table
