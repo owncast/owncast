@@ -205,6 +205,14 @@ export const Localization = {
       resetConfirmCancel: 'Admin.EditFavicon.resetConfirmCancel',
     },
 
+    // Upgrade component specific keys
+    Upgrade: {
+      columnName: 'Admin.Upgrade.columnName',
+      columnSize: 'Admin.Upgrade.columnSize',
+      sizeMegabytes: 'Admin.Upgrade.sizeMegabytes',
+      downloads: 'Admin.Upgrade.downloads',
+    },
+
     // VideoVariantForm component specific keys
     VideoVariantForm: {
       bitrateDisabledPassthrough: 'Admin.VideoVariantForm.bitrateDisabledPassthrough',
