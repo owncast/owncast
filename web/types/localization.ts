@@ -684,6 +684,42 @@ export const Localization = {
         authGate: 'Admin.Plugins.PermissionNames.authGate',
       },
     },
+
+    // Users page table: columns, tags and status filter
+    UserTable: {
+      filterAll: 'Admin.UserTable.filterAll',
+      filterActive: 'Admin.UserTable.filterActive',
+      filterBots: 'Admin.UserTable.filterBots',
+      columnDisplayName: 'Admin.UserTable.columnDisplayName',
+      columnStatus: 'Admin.UserTable.columnStatus',
+      columnAuthentication: 'Admin.UserTable.columnAuthentication',
+      columnCreated: 'Admin.UserTable.columnCreated',
+      tagBanned: 'Admin.UserTable.tagBanned',
+      tagActive: 'Admin.UserTable.tagActive',
+      tagModerator: 'Admin.UserTable.tagModerator',
+      tagBot: 'Admin.UserTable.tagBot',
+      authenticatedWith: 'Admin.UserTable.authenticatedWith',
+      tagAuthenticated: 'Admin.UserTable.tagAuthenticated',
+      anonymous: 'Admin.UserTable.anonymous',
+    },
+
+    // Connected chat clients table on the Users page
+    ClientTable: {
+      columnDisplayName: 'Admin.ClientTable.columnDisplayName',
+      searchPlaceholder: 'Admin.ClientTable.searchPlaceholder',
+      columnMessagesSent: 'Admin.ClientTable.columnMessagesSent',
+      columnConnectedTime: 'Admin.ClientTable.columnConnectedTime',
+      columnUserAgent: 'Admin.ClientTable.columnUserAgent',
+      columnLocation: 'Admin.ClientTable.columnLocation',
+    },
+
+    // Banned IP addresses table on the Users page
+    BannedIPsTable: {
+      columnIpAddress: 'Admin.BannedIPsTable.columnIpAddress',
+      columnReason: 'Admin.BannedIPsTable.columnReason',
+      columnCreated: 'Admin.BannedIPsTable.columnCreated',
+      removeBan: 'Admin.BannedIPsTable.removeBan',
+    },
   },
 
   /**
