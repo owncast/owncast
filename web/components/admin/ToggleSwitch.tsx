@@ -103,8 +103,8 @@ export const ToggleSwitch: FC<ToggleSwitchProps> = ({
             onChange={handleChange}
             defaultChecked={checked}
             checked={checked}
-            checkedChildren="ON"
-            unCheckedChildren="OFF"
+            checkedChildren={t(Localization.Admin.ToggleSwitch.on)}
+            unCheckedChildren={t(Localization.Admin.ToggleSwitch.off)}
             disabled={disabled}
           />
           <FormStatusIndicator status={submitStatus} />
