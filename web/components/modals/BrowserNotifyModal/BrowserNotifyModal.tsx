@@ -322,7 +322,12 @@ export type BrowserNotifyModalProps = {
 
 export const BrowserNotifyModal: FC<BrowserNotifyModalProps> = ({ open, handleClose }) => (
   <Modal
-    title="Browser Notifications"
+    title={
+      <Translation
+        translationKey={Localization.Frontend.BrowserNotifyModal.title}
+        defaultText="Browser Notifications"
+      />
+    }
     open={open}
     onCancel={handleClose}
     zIndex={999}

@@ -4,6 +4,8 @@ import { clientConfigStateAtom } from '../../stores/ClientConfigStore';
 
 export type PluginTabFrameProps = {
   content: string;
+  // The tab's own title, so screen readers announce the frame by name.
+  title?: string;
 };
 
 // The generated element-baseline + token-defaults stylesheet (built from the
@@ -79,7 +81,7 @@ const applyBase = (doc: Document) => {
 // and auto-sizes the frame to its content. The frame starts hidden and is
 // revealed once styles are in and height is set, so there's no flash of
 // unstyled content and no resize jump.
-export const PluginTabFrame: FC<PluginTabFrameProps> = ({ content }) => {
+export const PluginTabFrame: FC<PluginTabFrameProps> = ({ content, title }) => {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const observerRef = useRef<ResizeObserver | null>(null);
 
@@ -128,7 +130,7 @@ export const PluginTabFrame: FC<PluginTabFrameProps> = ({ content }) => {
       ref={frameRef}
       srcDoc={content}
       onLoad={handleLoad}
-      title="Plugin tab"
+      title={title}
       sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
       style={{ border: 'none', width: '100%', display: 'block', visibility: 'hidden' }}
     />

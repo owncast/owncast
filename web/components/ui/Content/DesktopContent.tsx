@@ -9,6 +9,8 @@ import { CustomPageContent } from '../CustomPageContent/CustomPageContent';
 import { PluginTabFrame } from '../PluginTabFrame/PluginTabFrame';
 import { ContentHeader } from '../../common/ContentHeader/ContentHeader';
 import { ComponentError } from '../ComponentError/ComponentError';
+import { Translation } from '../Translation/Translation';
+import { Localization } from '../../../types/localization';
 
 export type DesktopContentProps = {
   name: string;
@@ -73,14 +75,38 @@ export const DesktopContent: FC<DesktopContentProps> = ({
 
   const items: NonNullable<TabsProps['items']> = [];
   if (extraPageContent) {
-    items.push({ label: 'About', key: '2', children: aboutTabContent });
+    items.push({
+      label: (
+        <Translation translationKey={Localization.Frontend.Content.aboutTab} defaultText="About" />
+      ),
+      key: '2',
+      children: aboutTabContent,
+    });
   }
   if (showFollowersTab) {
-    items.push({ label: 'Followers', key: '3', children: followersTabContent });
+    items.push({
+      label: (
+        <Translation
+          translationKey={Localization.Frontend.Content.followersTab}
+          defaultText="Followers"
+        />
+      ),
+      key: '3',
+      children: followersTabContent,
+    });
   }
   // Add Featured tab if there are featured streams
   if (federatedServers && federatedServers.length > 0) {
-    items.push({ label: 'Featured Streams', key: '4', children: streamsTabContent });
+    items.push({
+      label: (
+        <Translation
+          translationKey={Localization.Frontend.Content.featuredStreamsTab}
+          defaultText="Featured Streams"
+        />
+      ),
+      key: '4',
+      children: streamsTabContent,
+    });
   }
   // Plugin-contributed tabs render after the built-ins. Key is the
   // slug+title combination; the host's validator rejects duplicate
@@ -99,7 +125,7 @@ export const DesktopContent: FC<DesktopContentProps> = ({
       forceRender: true,
       children: (
         <div className={styles.bottomPageContentContainer}>
-          <PluginTabFrame content={tab.html} />
+          <PluginTabFrame content={tab.html} title={tab.title} />
         </div>
       ),
     });

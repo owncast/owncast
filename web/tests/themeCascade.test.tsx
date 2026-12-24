@@ -59,7 +59,10 @@ describe('theme cascade', () => {
     ],
   ])('applies %s inside plugin tabs', (_name, config, expected) => {
     const { getByTitle } = renderWithConfig(
-      <PluginTabFrame content={`<style>:root { ${CASCADE_VARIABLE}: author; }</style>`} />,
+      <PluginTabFrame
+        title="Plugin tab"
+        content={`<style>:root { ${CASCADE_VARIABLE}: author; }</style>`}
+      />,
       config,
     );
     const frame = getByTitle('Plugin tab') as HTMLIFrameElement;

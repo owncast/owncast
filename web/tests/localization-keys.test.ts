@@ -125,6 +125,321 @@ describe('Localization Keys Cross-Language Validation', () => {
 
       // Error handling
       { key: Localization.Frontend.componentError, name: 'Frontend.componentError' },
+
+      // Viewer strings that used to be hard-coded in components
+      { key: Localization.Frontend.chatDisabled, name: 'Frontend.chatDisabled' },
+      { key: Localization.Frontend.lastLiveAgo, name: 'Frontend.lastLiveAgo' },
+      {
+        key: Localization.Frontend.UserDropdown.changeName,
+        name: 'Frontend.UserDropdown.changeName',
+      },
+      {
+        key: Localization.Frontend.UserDropdown.authenticate,
+        name: 'Frontend.UserDropdown.authenticate',
+      },
+      { key: Localization.Frontend.UserDropdown.hideChat, name: 'Frontend.UserDropdown.hideChat' },
+      { key: Localization.Frontend.UserDropdown.showChat, name: 'Frontend.UserDropdown.showChat' },
+      {
+        key: Localization.Frontend.UserDropdown.popOutChat,
+        name: 'Frontend.UserDropdown.popOutChat',
+      },
+      {
+        key: Localization.Frontend.UserDropdown.putChatBack,
+        name: 'Frontend.UserDropdown.putChatBack',
+      },
+      {
+        key: Localization.Frontend.UserDropdown.changeNameModalTitle,
+        name: 'Frontend.UserDropdown.changeNameModalTitle',
+      },
+      {
+        key: Localization.Frontend.ChatTextField.placeholder,
+        name: 'Frontend.ChatTextField.placeholder',
+      },
+      {
+        key: Localization.Frontend.ChatTextField.inputLabel,
+        name: 'Frontend.ChatTextField.inputLabel',
+      },
+      {
+        key: Localization.Frontend.ChatTextField.emojiPicker,
+        name: 'Frontend.ChatTextField.emojiPicker',
+      },
+      {
+        key: Localization.Frontend.ChatTextField.sendMessage,
+        name: 'Frontend.ChatTextField.sendMessage',
+      },
+      {
+        key: Localization.Frontend.ChatUserBadge.authenticated,
+        name: 'Frontend.ChatUserBadge.authenticated',
+      },
+      {
+        key: Localization.Frontend.ChatUserBadge.moderator,
+        name: 'Frontend.ChatUserBadge.moderator',
+      },
+      { key: Localization.Frontend.ChatUserBadge.bot, name: 'Frontend.ChatUserBadge.bot' },
+      { key: Localization.Frontend.Statusbar.liveFor, name: 'Frontend.Statusbar.liveFor' },
+      { key: Localization.Frontend.Statusbar.offline, name: 'Frontend.Statusbar.offline' },
+      { key: Localization.Frontend.Content.aboutTab, name: 'Frontend.Content.aboutTab' },
+      { key: Localization.Frontend.Content.followersTab, name: 'Frontend.Content.followersTab' },
+      {
+        key: Localization.Frontend.Content.featuredStreamsTab,
+        name: 'Frontend.Content.featuredStreamsTab',
+      },
+      { key: Localization.Frontend.Content.featuredTab, name: 'Frontend.Content.featuredTab' },
+      { key: Localization.Frontend.ActionButtons.follow, name: 'Frontend.ActionButtons.follow' },
+      { key: Localization.Frontend.ActionButtons.notify, name: 'Frontend.ActionButtons.notify' },
+      {
+        key: Localization.Frontend.ActionButtons.followThisStream,
+        name: 'Frontend.ActionButtons.followThisStream',
+      },
+      {
+        key: Localization.Frontend.ActionButtons.notifyWhenLive,
+        name: 'Frontend.ActionButtons.notifyWhenLive',
+      },
+      {
+        key: Localization.Frontend.NotifyReminderPopup.title,
+        name: 'Frontend.NotifyReminderPopup.title',
+      },
+      {
+        key: Localization.Frontend.NotifyReminderPopup.description,
+        name: 'Frontend.NotifyReminderPopup.description',
+      },
+      {
+        key: Localization.Frontend.FollowerCollection.noFollowersTitle,
+        name: 'Frontend.FollowerCollection.noFollowersTitle',
+      },
+      {
+        key: Localization.Frontend.FollowerCollection.noFollowersFediverse,
+        name: 'Frontend.FollowerCollection.noFollowersFediverse',
+      },
+      {
+        key: Localization.Frontend.FollowerCollection.noFollowersBenefits,
+        name: 'Frontend.FollowerCollection.noFollowersBenefits',
+      },
+      {
+        key: Localization.Frontend.FollowerCollection.thisServer,
+        name: 'Frontend.FollowerCollection.thisServer',
+      },
+      {
+        key: Localization.Frontend.FollowerCollection.thisServerLowercase,
+        name: 'Frontend.FollowerCollection.thisServerLowercase',
+      },
+      { key: Localization.Frontend.AuthModal.title, name: 'Frontend.AuthModal.title' },
+      { key: Localization.Frontend.OfflineEmbed.notLive, name: 'Frontend.OfflineEmbed.notLive' },
+      {
+        key: Localization.Frontend.OfflineEmbed.followServer,
+        name: 'Frontend.OfflineEmbed.followServer',
+      },
+      { key: Localization.Frontend.Chat.goToLastMessage, name: 'Frontend.Chat.goToLastMessage' },
+      { key: Localization.Frontend.FollowModal.title, name: 'Frontend.FollowModal.title' },
+      {
+        key: Localization.Frontend.BrowserNotifyModal.title,
+        name: 'Frontend.BrowserNotifyModal.title',
+      },
+      {
+        key: Localization.Frontend.AuthModal.alreadyAuthenticated,
+        name: 'Frontend.AuthModal.alreadyAuthenticated',
+      },
+      { key: Localization.Frontend.AuthModal.note, name: 'Frontend.AuthModal.note' },
+      { key: Localization.Frontend.AuthModal.error, name: 'Frontend.AuthModal.error' },
+      {
+        key: Localization.Frontend.AuthModal.invalidIndieAuthUrl,
+        name: 'Frontend.AuthModal.invalidIndieAuthUrl',
+      },
+      {
+        key: Localization.Frontend.IndieAuthModal.description,
+        name: 'Frontend.IndieAuthModal.description',
+      },
+      {
+        key: Localization.Frontend.IndieAuthModal.domainLabel,
+        name: 'Frontend.IndieAuthModal.domainLabel',
+      },
+      {
+        key: Localization.Frontend.IndieAuthModal.noRedirect,
+        name: 'Frontend.IndieAuthModal.noRedirect',
+      },
+      {
+        key: Localization.Frontend.IndieAuthModal.learnMore,
+        name: 'Frontend.IndieAuthModal.learnMore',
+      },
+      {
+        key: Localization.Frontend.IndieAuthModal.explanation,
+        name: 'Frontend.IndieAuthModal.explanation',
+      },
+      {
+        key: Localization.Frontend.IndieAuthModal.ownInstance,
+        name: 'Frontend.IndieAuthModal.ownInstance',
+      },
+      {
+        key: Localization.Frontend.FediAuthModal.description,
+        name: 'Frontend.FediAuthModal.description',
+      },
+      {
+        key: Localization.Frontend.FediAuthModal.somethingWentWrong,
+        name: 'Frontend.FediAuthModal.somethingWentWrong',
+      },
+      {
+        key: Localization.Frontend.FediAuthModal.codeInstructions,
+        name: 'Frontend.FediAuthModal.codeInstructions',
+      },
+      {
+        key: Localization.Frontend.FediAuthModal.verifyCode,
+        name: 'Frontend.FediAuthModal.verifyCode',
+      },
+      {
+        key: Localization.Frontend.FediAuthModal.accountLabel,
+        name: 'Frontend.FediAuthModal.accountLabel',
+      },
+      {
+        key: Localization.Frontend.FediAuthModal.learnMore,
+        name: 'Frontend.FediAuthModal.learnMore',
+      },
+      {
+        key: Localization.Frontend.FediAuthModal.explanation,
+        name: 'Frontend.FediAuthModal.explanation',
+      },
+      {
+        key: Localization.Frontend.ChatModeration.optionsLabel,
+        name: 'Frontend.ChatModeration.optionsLabel',
+      },
+      {
+        key: Localization.Frontend.ChatModeration.hideMessage,
+        name: 'Frontend.ChatModeration.hideMessage',
+      },
+      {
+        key: Localization.Frontend.ChatModeration.banUser,
+        name: 'Frontend.ChatModeration.banUser',
+      },
+      {
+        key: Localization.Frontend.ChatModeration.moreInfo,
+        name: 'Frontend.ChatModeration.moreInfo',
+      },
+      {
+        key: Localization.Frontend.ChatModeration.confirmHideMessage,
+        name: 'Frontend.ChatModeration.confirmHideMessage',
+      },
+      {
+        key: Localization.Frontend.ChatModeration.confirmBanUser,
+        name: 'Frontend.ChatModeration.confirmBanUser',
+      },
+      { key: Localization.Frontend.ChatModeration.color, name: 'Frontend.ChatModeration.color' },
+      {
+        key: Localization.Frontend.ChatModeration.messagesSent,
+        name: 'Frontend.ChatModeration.messagesSent',
+      },
+      { key: Localization.Frontend.ChatModeration.geo, name: 'Frontend.ChatModeration.geo' },
+      {
+        key: Localization.Frontend.ChatModeration.connectedAt,
+        name: 'Frontend.ChatModeration.connectedAt',
+      },
+      {
+        key: Localization.Frontend.ChatModeration.messagesSentAcrossClients,
+        name: 'Frontend.ChatModeration.messagesSentAcrossClients',
+      },
+      {
+        key: Localization.Frontend.ChatModeration.userCreated,
+        name: 'Frontend.ChatModeration.userCreated',
+      },
+      {
+        key: Localization.Frontend.ChatModeration.knownAs,
+        name: 'Frontend.ChatModeration.knownAs',
+      },
+      {
+        key: Localization.Frontend.ChatModeration.connectedClients,
+        name: 'Frontend.ChatModeration.connectedClients',
+      },
+      {
+        key: Localization.Frontend.ChatModeration.recentMessages,
+        name: 'Frontend.ChatModeration.recentMessages',
+      },
+      {
+        key: Localization.Frontend.ChatModeration.message,
+        name: 'Frontend.ChatModeration.message',
+      },
+      { key: Localization.Frontend.ChatModeration.sentAt, name: 'Frontend.ChatModeration.sentAt' },
+      { key: Localization.Frontend.ChatModeration.delete, name: 'Frontend.ChatModeration.delete' },
+      { key: Localization.Frontend.ComponentError.title, name: 'Frontend.ComponentError.title' },
+      {
+        key: Localization.Frontend.ComponentError.description,
+        name: 'Frontend.ComponentError.description',
+      },
+      {
+        key: Localization.Frontend.ComponentError.retryDescription,
+        name: 'Frontend.ComponentError.retryDescription',
+      },
+      {
+        key: Localization.Frontend.ComponentError.component,
+        name: 'Frontend.ComponentError.component',
+      },
+      { key: Localization.Frontend.ComponentError.retry, name: 'Frontend.ComponentError.retry' },
+      {
+        key: Localization.Frontend.ComponentError.reportError,
+        name: 'Frontend.ComponentError.reportError',
+      },
+      { key: Localization.Frontend.FatalError.title, name: 'Frontend.FatalError.title' },
+      {
+        key: Localization.Frontend.FatalError.unexpectedError,
+        name: 'Frontend.FatalError.unexpectedError',
+      },
+      {
+        key: Localization.Frontend.FatalError.serverUnreachableTitle,
+        name: 'Frontend.FatalError.serverUnreachableTitle',
+      },
+      {
+        key: Localization.Frontend.FatalError.serverUnreachable,
+        name: 'Frontend.FatalError.serverUnreachable',
+      },
+      { key: Localization.Frontend.Noscript.poweredBy, name: 'Frontend.Noscript.poweredBy' },
+      {
+        key: Localization.Frontend.Noscript.javascriptRequired,
+        name: 'Frontend.Noscript.javascriptRequired',
+      },
+      {
+        key: Localization.Frontend.Noscript.bestExperience,
+        name: 'Frontend.Noscript.bestExperience',
+      },
+      { key: Localization.Frontend.Noscript.watchTitle, name: 'Frontend.Noscript.watchTitle' },
+      {
+        key: Localization.Frontend.Noscript.watchDescription,
+        name: 'Frontend.Noscript.watchDescription',
+      },
+      { key: Localization.Frontend.Noscript.chatTitle, name: 'Frontend.Noscript.chatTitle' },
+      {
+        key: Localization.Frontend.Noscript.chatDescription,
+        name: 'Frontend.Noscript.chatDescription',
+      },
+      {
+        key: Localization.Frontend.VideoSettingsMenu.settings,
+        name: 'Frontend.VideoSettingsMenu.settings',
+      },
+      {
+        key: Localization.Frontend.VideoSettingsMenu.auto,
+        name: 'Frontend.VideoSettingsMenu.auto',
+      },
+      {
+        key: Localization.Frontend.VideoSettingsMenu.minimizeLatency,
+        name: 'Frontend.VideoSettingsMenu.minimizeLatency',
+      },
+      {
+        key: Localization.Frontend.VideoSettingsMenu.minimizeLatencyTooltip,
+        name: 'Frontend.VideoSettingsMenu.minimizeLatencyTooltip',
+      },
+      { key: Localization.Frontend.VideoSettingsMenu.on, name: 'Frontend.VideoSettingsMenu.on' },
+      { key: Localization.Frontend.VideoSettingsMenu.off, name: 'Frontend.VideoSettingsMenu.off' },
+      { key: Localization.Frontend.Chat.avatarAlt, name: 'Frontend.Chat.avatarAlt' },
+      {
+        key: Localization.Frontend.Chat.screenReaderUserMessage,
+        name: 'Frontend.Chat.screenReaderUserMessage',
+      },
+      {
+        key: Localization.Frontend.Chat.screenReaderSystemMessage,
+        name: 'Frontend.Chat.screenReaderSystemMessage',
+      },
+      {
+        key: Localization.Frontend.NotifyReminderPopup.close,
+        name: 'Frontend.NotifyReminderPopup.close',
+      },
+      { key: Localization.Frontend.loading, name: 'Frontend.loading' },
+      { key: Localization.Frontend.logoAlt, name: 'Frontend.logoAlt' },
     ];
 
     test('should verify all test keys exist in English translation file', () => {
@@ -419,11 +734,6 @@ describe('Localization Keys Cross-Language Validation', () => {
     // These are keys that still use the old direct translation string approach
     const legacyKeys = [
       {
-        key: Localization.Frontend.chatDisabled,
-        name: 'chatDisabled',
-        expectedValue: 'Chat is disabled',
-      },
-      {
         key: Localization.Frontend.currentViewers,
         name: 'currentViewers',
         expectedValue: 'Current viewers',
@@ -433,11 +743,6 @@ describe('Localization Keys Cross-Language Validation', () => {
         key: Localization.Frontend.healthyStream,
         name: 'healthyStream',
         expectedValue: 'Healthy Stream',
-      },
-      {
-        key: Localization.Frontend.lastLiveAgo,
-        name: 'lastLiveAgo',
-        expectedValue: 'Last live {{timeAgo}} ago',
       },
       {
         key: Localization.Frontend.maxViewers,

@@ -3,6 +3,8 @@ import { Button, ButtonProps } from 'antd';
 import { FC } from 'react';
 import dynamic from 'next/dynamic';
 import styles from './ActionButton/ActionButton.module.scss';
+import { Translation } from '../ui/Translation/Translation';
+import { Localization } from '../../types/localization';
 
 // Lazy loaded components
 
@@ -24,6 +26,6 @@ export const FollowButton: FC<FollowButtonProps> = ({ onClick, props }) => (
     onClick={onClick}
     id="follow-button"
   >
-    Follow
+    <Translation translationKey={Localization.Frontend.ActionButtons.follow} defaultText="Follow" />
   </Button>
 );

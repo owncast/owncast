@@ -2,6 +2,7 @@ import { Virtuoso } from 'react-virtuoso';
 import { useState, useMemo, useRef, CSSProperties, FC, useEffect } from 'react';
 import { ErrorBoundary, getErrorMessage } from 'react-error-boundary';
 import { Interweave } from 'interweave';
+import { useTranslation } from 'next-export-i18n';
 import {
   ConnectedClientInfoEvent,
   FediverseEvent,
@@ -21,6 +22,7 @@ import { ChatSocialMessage } from '../ChatSocialMessage/ChatSocialMessage';
 import { ChatNameChangeMessage } from '../ChatNameChangeMessage/ChatNameChangeMessage';
 import { User } from '../../../interfaces/user.model';
 import { ComponentError } from '../../ui/ComponentError/ComponentError';
+import { Localization } from '../../../types/localization';
 
 export type ChatContainerProps = {
   messages: ChatMessage[];
@@ -90,6 +92,7 @@ export const ChatContainer: FC<ChatContainerProps> = ({
   inputEnabled,
   inputDisabledPlaceholder,
 }) => {
+  const { t } = useTranslation();
   // If inputEnabled is explicitly set, use that; otherwise fall back to chatAvailable
   const chatInputEnabled = inputEnabled !== undefined ? inputEnabled : chatAvailable;
   const [showScrollToBottomButton, setShowScrollToBottomButton] = useState(false);
@@ -335,9 +338,9 @@ export const ChatContainer: FC<ChatContainerProps> = ({
       let stringToRead = '';
       if (typeof lastMessage.user !== 'undefined') {
         const username = lastMessage.user.displayName;
-        stringToRead = `${username} said ${message}`;
+        stringToRead = t(Localization.Frontend.Chat.screenReaderUserMessage, { username, message });
       } else {
-        stringToRead = `System message: ${message}`;
+        stringToRead = t(Localization.Frontend.Chat.screenReaderSystemMessage, { message });
       }
       return stringToRead;
     }

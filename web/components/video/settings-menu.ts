@@ -3,6 +3,17 @@ import { getLocalStorage } from '../../utils/localStorage';
 
 export const LATENCY_COMPENSATION_ENABLED = 'latencyCompensatorEnabled';
 
+// Translated by the React caller (OwncastPlayer), because this menu is built
+// from video.js components outside React and cannot use the i18n hooks.
+export type VideoSettingsMenuLabels = {
+  settings: string;
+  auto: string;
+  minimizeLatency: string;
+  minimizeLatencyTooltip: string;
+  on: string;
+  off: string;
+};
+
 const toggleBadgeStyle = (enabled: boolean): string =>
   `display: inline-block; min-width: 34px; text-align: center; padding: 1px 8px; ` +
   `border-radius: 9px; font-size: 0.75em; font-weight: 600; letter-spacing: 0.5px; ${
@@ -16,6 +27,7 @@ export function createVideoSettingsMenuButton(
   videojs,
   qualities,
   latencyItemPressed: () => boolean,
+  labels: VideoSettingsMenuLabels,
 ): unknown {
   const VjsMenuItem = videojs.getComponent('MenuItem');
   const MenuItem = videojs.getComponent('MenuItem');
@@ -45,14 +57,11 @@ export function createVideoSettingsMenuButton(
 
     createEl(tag = 'button', props = {}, attributes = {}) {
       const el = super.createEl(tag, props, attributes);
-      el.setAttribute(
-        'title',
-        'Experimental: slightly speeds up playback to keep you closer to live',
-      );
+      el.setAttribute('title', labels.minimizeLatencyTooltip);
       el.innerHTML =
         '<span style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 10px;">' +
-        '<span>Minimize latency</span>' +
-        `<span class="latency-toggle-state" style="${toggleBadgeStyle(false)}">OFF</span>` +
+        `<span>${labels.minimizeLatency}</span>` +
+        `<span class="latency-toggle-state" style="${toggleBadgeStyle(false)}">${labels.off}</span>` +
         '</span>';
       return el;
     }
@@ -61,7 +70,7 @@ export function createVideoSettingsMenuButton(
       this.selected(enabled);
       const badge = this.el().querySelector('.latency-toggle-state') as HTMLElement | null;
       if (badge) {
-        badge.textContent = enabled ? 'ON' : 'OFF';
+        badge.textContent = enabled ? labels.on : labels.off;
         badge.setAttribute('style', toggleBadgeStyle(enabled));
       }
     }
@@ -69,7 +78,7 @@ export function createVideoSettingsMenuButton(
 
   const lowLatencyItem = new LowLatencyMenuItem(player, {
     selectable: true,
-    label: 'Minimize latency',
+    label: labels.minimizeLatency,
   });
   // Reflect the saved preference: the player auto-starts the compensator
   // from local storage, and the menu item should agree with it on load.
@@ -95,7 +104,7 @@ export function createVideoSettingsMenuButton(
       const defaultAutoItem = new MenuItem(player, {
         selectable: true,
         selected: true,
-        label: 'Auto',
+        label: labels.auto,
       });
 
       const items = Array(qualities.length);
@@ -161,7 +170,7 @@ export function createVideoSettingsMenuButton(
   }
 
   const menuButton = new MenuButton();
-  menuButton.el().setAttribute('aria-label', 'Settings');
+  menuButton.el().setAttribute('aria-label', labels.settings);
 
   menuButton.addClass('vjs-quality-selector');
   videojs.registerComponent('MenuButton', MenuButton);

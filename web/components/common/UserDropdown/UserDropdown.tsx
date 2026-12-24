@@ -4,6 +4,7 @@ import classnames from 'classnames';
 import { useAtom, useAtomValue } from 'jotai';
 import { FC, useEffect, useState } from 'react';
 import { useHotkeys } from 'react-hotkeys-hook';
+import { useTranslation } from 'next-export-i18n';
 import dynamic from 'next/dynamic';
 import { ErrorBoundary, getErrorMessage } from 'react-error-boundary';
 import {
@@ -15,6 +16,8 @@ import {
 import styles from './UserDropdown.module.scss';
 import { ComponentError } from '../../ui/ComponentError/ComponentError';
 import { getPendingFediverseAuth } from '../../../utils/fediverseAuthSession';
+import { Translation } from '../../ui/Translation/Translation';
+import { Localization } from '../../../types/localization';
 
 // Lazy loaded components
 
@@ -87,6 +90,7 @@ export const UserDropdown: FC<UserDropdownProps> = ({
   const [chatState, setChatState] = useAtom(chatStateAtom);
   const [popupWindow, setPopupWindow] = useState<Window>(null);
   const appState = useAtomValue(appStateAtom);
+  const { t } = useTranslation();
 
   // Reopen the auth modal on load if a fediverse verification was still in
   // progress, so a viewer who reloaded mid-flow (issue #4887) lands back on the
@@ -170,13 +174,23 @@ export const UserDropdown: FC<UserDropdownProps> = ({
     {
       key: 0,
       icon: <EditOutlined />,
-      label: 'Change name',
+      label: (
+        <Translation
+          translationKey={Localization.Frontend.UserDropdown.changeName}
+          defaultText="Change name"
+        />
+      ),
       onClick: handleChangeName,
     },
     {
       key: 1,
       icon: <LockOutlined />,
-      label: 'Authenticate',
+      label: (
+        <Translation
+          translationKey={Localization.Frontend.UserDropdown.authenticate}
+          defaultText="Authenticate"
+        />
+      ),
       onClick: () => setShowAuthModal(true),
     },
   ];
@@ -186,14 +200,35 @@ export const UserDropdown: FC<UserDropdownProps> = ({
       'aria-expanded': chatState === ChatState.VISIBLE,
       className: styles.chatToggle, // TODO why do we hide this button on tablets?
       icon: <MessageOutlined />,
-      label: chatState === ChatState.VISIBLE ? 'Hide Chat (c)' : 'Show Chat (c)',
+      label:
+        chatState === ChatState.VISIBLE ? (
+          <Translation
+            translationKey={Localization.Frontend.UserDropdown.hideChat}
+            defaultText="Hide Chat (c)"
+          />
+        ) : (
+          <Translation
+            translationKey={Localization.Frontend.UserDropdown.showChat}
+            defaultText="Show Chat (c)"
+          />
+        ),
       onClick: toggleChatVisibility,
     } as MenuProps['items'][0]);
   if (canShowChatPopup)
     items.push({
       key: 4,
       icon: popupWindow ? <ShrinkOutlined /> : <ExpandAltOutlined />,
-      label: popupWindow ? 'Put chat back' : 'Pop out chat',
+      label: popupWindow ? (
+        <Translation
+          translationKey={Localization.Frontend.UserDropdown.putChatBack}
+          defaultText="Put chat back"
+        />
+      ) : (
+        <Translation
+          translationKey={Localization.Frontend.UserDropdown.popOutChat}
+          defaultText="Pop out chat"
+        />
+      ),
       onClick: popupWindow ? closeChatPopup : openChatPopup,
     });
 
@@ -223,7 +258,7 @@ export const UserDropdown: FC<UserDropdownProps> = ({
           </Button>
         </Dropdown>
         <Modal
-          title="Change Chat Display Name"
+          title={t(Localization.Frontend.UserDropdown.changeNameModalTitle)}
           open={showNameChangeModal}
           handleCancel={closeChangeNameModal}
         >

@@ -3,6 +3,7 @@ import { FC } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslation } from 'next-export-i18n';
 import styles from './ActionButton/ActionButton.module.scss';
+import { Localization } from '../../types/localization';
 
 // Lazy loaded components
 
@@ -26,7 +27,7 @@ export const NotifyButton: FC<NotifyButtonProps> = ({ onClick, text }) => {
       onClick={onClick}
       id="notify-button"
     >
-      {text || t('Notify')}
+      {text || t(Localization.Frontend.ActionButtons.notify)}
     </Button>
   );
 };

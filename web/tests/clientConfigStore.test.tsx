@@ -20,6 +20,11 @@ import { makeEmptyClientConfig } from '../interfaces/client-config.model';
 import { makeEmptyServerStatus } from '../interfaces/server-status.model';
 import { MessageType, SocketEvent } from '../interfaces/socket-events';
 
+// ClientConfigStore translates its error messages, and the i18n hook reads the router.
+jest.mock('next/router', () => ({
+  useRouter: () => ({ query: {}, pathname: '/', asPath: '/', push: jest.fn(), replace: jest.fn() }),
+}));
+
 type MockSocket = {
   accessToken: string;
   shutdown: jest.Mock;

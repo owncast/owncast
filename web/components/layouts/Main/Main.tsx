@@ -7,6 +7,7 @@ import { FC, useEffect, useRef } from 'react';
 import { Layout } from 'antd';
 import dynamic from 'next/dynamic';
 import Script from 'next/script';
+import { useTranslation } from 'next-export-i18n';
 import { ErrorBoundary } from 'react-error-boundary';
 import {
   ClientConfigStore,
@@ -25,6 +26,7 @@ import { Theme } from '../../theme/Theme';
 import styles from './Main.module.scss';
 import { PushNotificationServiceWorker } from '../../workers/PushNotificationServiceWorker/PushNotificationServiceWorker';
 import { Noscript } from '../../ui/Noscript/Noscript';
+import { Localization } from '../../../types/localization';
 
 // Lazy loaded components
 
@@ -39,6 +41,7 @@ const FatalErrorStateModal = dynamic(
 );
 
 export const Main: FC = () => {
+  const { t } = useTranslation();
   const clientConfig = useAtomValue(clientConfigStateAtom);
   const clientStatus = useAtomValue(serverStatusState);
   const { name } = clientConfig;
@@ -85,8 +88,8 @@ export const Main: FC = () => {
         // eslint-disable-next-line react/no-unstable-nested-components
         fallbackRender={({ error }) => (
           <FatalErrorStateModal
-            title="Error"
-            message={`There was an unexpected error. Please refresh the page to retry. If this error continues please file a bug with the Owncast project: ${error}`}
+            title={t(Localization.Frontend.FatalError.title)}
+            message={`${t(Localization.Frontend.FatalError.unexpectedError)} ${error}`}
           />
         )}
       >

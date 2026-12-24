@@ -1,9 +1,12 @@
 import { Dropdown, MenuProps, Space, message, Modal as AntModal } from 'antd';
 import { FC, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { useTranslation } from 'next-export-i18n';
 import { Modal } from '../../ui/Modal/Modal';
 import { ChatModerationDetailsModal } from '../ChatModerationDetailsModal/ChatModerationDetailsModal';
 import ChatModeration from '../../../services/moderation-service';
+import { Translation } from '../../ui/Translation/Translation';
+import { Localization } from '../../../types/localization';
 
 const { confirm } = AntModal;
 
@@ -41,6 +44,7 @@ export const ChatModerationActionMenu: FC<ChatModerationActionMenuProps> = ({
   userDisplayName,
   accessToken,
 }) => {
+  const { t } = useTranslation();
   const [showUserDetailsModal, setShowUserDetailsModal] = useState(false);
 
   const handleBanUser = async () => {
@@ -64,7 +68,13 @@ export const ChatModerationActionMenu: FC<ChatModerationActionMenuProps> = ({
   const confirmHideMessage = async () => {
     confirm({
       icon: <ExclamationCircleOutlined />,
-      content: `Are you sure you want to remove this message from ${userDisplayName}?`,
+      content: (
+        <Translation
+          translationKey={Localization.Frontend.ChatModeration.confirmHideMessage}
+          vars={{ name: userDisplayName }}
+          defaultText="Are you sure you want to remove this message from {{name}}?"
+        />
+      ),
       onOk() {
         handleHideMessage();
       },
@@ -74,7 +84,13 @@ export const ChatModerationActionMenu: FC<ChatModerationActionMenuProps> = ({
   const confirmBanUser = async () => {
     confirm({
       icon: <ExclamationCircleOutlined />,
-      content: `Are you sure you want to ban ${userDisplayName} from chat?`,
+      content: (
+        <Translation
+          translationKey={Localization.Frontend.ChatModeration.confirmBanUser}
+          vars={{ name: userDisplayName }}
+          defaultText="Are you sure you want to ban {{name}} from chat?"
+        />
+      ),
       onOk() {
         handleBanUser();
       },
@@ -84,18 +100,33 @@ export const ChatModerationActionMenu: FC<ChatModerationActionMenuProps> = ({
   const items: MenuProps['items'] = [
     {
       icon: <EyeInvisibleOutlined />,
-      label: 'Hide Message',
+      label: (
+        <Translation
+          translationKey={Localization.Frontend.ChatModeration.hideMessage}
+          defaultText="Hide Message"
+        />
+      ),
       key: 'hide-message',
       onClick: confirmHideMessage,
     },
     {
       icon: <CloseCircleOutlined />,
-      label: 'Ban User',
+      label: (
+        <Translation
+          translationKey={Localization.Frontend.ChatModeration.banUser}
+          defaultText="Ban User"
+        />
+      ),
       key: 'ban-user',
       onClick: confirmBanUser,
     },
     {
-      label: 'More Info...',
+      label: (
+        <Translation
+          translationKey={Localization.Frontend.ChatModeration.moreInfo}
+          defaultText="More Info..."
+        />
+      ),
       key: 'more-info',
       onClick: () => setShowUserDetailsModal(true),
     },
@@ -106,7 +137,7 @@ export const ChatModerationActionMenu: FC<ChatModerationActionMenuProps> = ({
       <Dropdown menu={{ items }} trigger={['click']}>
         <button
           type="button"
-          aria-label="Chat moderation options"
+          aria-label={t(Localization.Frontend.ChatModeration.optionsLabel)}
           onClick={e => e.preventDefault()}
         >
           <Space>
