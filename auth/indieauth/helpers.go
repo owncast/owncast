@@ -34,9 +34,15 @@ func createAuthRequest(authDestination, userID, displayName, accessToken, baseSe
 	callbackURL := *baseServerURL
 	callbackURL.Path = "/api/auth/indieauth/callback"
 
-	codeVerifier := randString(50)
+	codeVerifier, err := randString(50)
+	if err != nil {
+		return nil, errors.Wrap(err, "unable to generate IndieAuth code verifier")
+	}
 	codeChallenge := createCodeChallenge(codeVerifier)
-	state := randString(20)
+	state, err := randString(20)
+	if err != nil {
+		return nil, errors.Wrap(err, "unable to generate IndieAuth state")
+	}
 	responseType := "code"
 	clientID := baseServerURL.String() // Our local URL
 	codeChallengeMethod := "S256"
