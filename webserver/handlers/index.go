@@ -156,15 +156,24 @@ type MetadataPage struct {
 	SocialHandles []models.SocialHandle
 }
 
+// configuredSiteURL returns the scheme and host of the configured server URL,
+// or an empty string if there isn't a usable one.
+func (h *Handlers) configuredSiteURL() string {
+	serverURL, err := url.Parse(h.configRepository.GetServerURL())
+	if err != nil || serverURL.Scheme == "" || serverURL.Host == "" {
+		return ""
+	}
+	return serverURL.Scheme + "://" + serverURL.Host
+}
+
 // Return a basic HTML page with server-rendered metadata from the config
 // to give to Opengraph clients and web scrapers (bots, web crawlers, etc).
 func (h *Handlers) handleScraperMetadataPage(w http.ResponseWriter, r *http.Request) {
-	cacheKey := "bot-scraper-html"
 	cacheHtmlExpiration := time.Duration(60) * time.Second
-	c := h.cache.GetOrCreate(cacheKey, cacheHtmlExpiration)
+	c := h.cache.GetOrCreate("bot-scraper-html", cacheHtmlExpiration)
 
-	cachedHtml := c.Get(cacheKey)
-	if cachedHtml != nil {
+	cacheKey := h.configuredSiteURL()
+	if cachedHtml := c.Get(cacheKey); cachedHtml != nil {
 		w.Header().Set("Content-Type", "text/html")
 		_, _ = w.Write(cachedHtml)
 		return
@@ -177,44 +186,26 @@ func (h *Handlers) handleScraperMetadataPage(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	scheme := "http"
+	siteURL := cacheKey
+	if siteURL == "" {
+		siteURL = "http://" + r.Host
+	}
+
 	configRepository := h.configRepository
-	if siteURL := configRepository.GetServerURL(); siteURL != "" {
-		if parsed, err := url.Parse(siteURL); err == nil && parsed.Scheme != "" {
-			scheme = parsed.Scheme
-		}
-	}
-
-	fullURL, err := url.Parse(fmt.Sprintf("%s://%s%s", scheme, r.Host, r.URL.Path))
-	if err != nil {
-		log.Errorln(err)
-	}
-	imageURL, err := url.Parse(fmt.Sprintf("%s://%s%s", scheme, r.Host, "/logo/external"))
-	if err != nil {
-		log.Errorln(err)
-	}
-
+	imageURL := siteURL + "/logo/external"
 	status := h.stream.GetStatus()
 
 	// If the thumbnail does not exist or we're offline then just use the logo image
-	var thumbnailURL string
+	thumbnailURL := imageURL
 	if status.Online && utils.DoesFileExists(filepath.Join(config.DataDirectory, "tmp", thumbnailFilename)) {
-		thumbnail, err := url.Parse(fmt.Sprintf("%s://%s/%s", scheme, r.Host, thumbnailFilename))
-		if err != nil {
-			log.Errorln(err)
-			thumbnailURL = imageURL.String()
-		} else {
-			thumbnailURL = thumbnail.String()
-		}
-	} else {
-		thumbnailURL = imageURL.String()
+		thumbnailURL = siteURL + "/" + thumbnailFilename
 	}
 
 	tagsString := strings.Join(configRepository.GetServerMetadataTags(), ",")
 	metadata := MetadataPage{
 		Name:          configRepository.GetServerName(),
-		RequestedURL:  fullURL.String(),
-		Image:         imageURL.String(),
+		RequestedURL:  siteURL + "/",
+		Image:         imageURL,
 		Summary:       configRepository.GetServerSummary(),
 		Thumbnail:     thumbnailURL,
 		TagsString:    tagsString,
@@ -227,7 +218,11 @@ func (h *Handlers) handleScraperMetadataPage(w http.ResponseWriter, r *http.Requ
 	if err := tmpl.Execute(&b, metadata); err != nil {
 		log.Errorln(err)
 	}
-	c.Set(cacheKey, b.Bytes())
+	// Without a configured server URL the page depends on the request's host,
+	// so it can't be shared between requests.
+	if cacheKey != "" {
+		c.Set(cacheKey, b.Bytes())
+	}
 
 	// Set a cache header
 	middleware.SetCachingHeaders(w, r)

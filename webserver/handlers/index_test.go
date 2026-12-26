@@ -3,8 +3,85 @@ package handlers
 import (
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
+
+	"github.com/owncast/owncast/persistence/configrepository"
+	"github.com/owncast/owncast/services/cache"
+	"github.com/owncast/owncast/services/stream"
 )
+
+func newScraperTestHandlers(t *testing.T, serverURL string) *Handlers {
+	t.Helper()
+	configRepository := configrepository.New(testDatastore)
+	previousURL := configRepository.GetServerURL()
+	previousName := configRepository.GetServerName()
+	t.Cleanup(func() {
+		_ = configRepository.SetServerURL(previousURL)
+		_ = configRepository.SetServerName(previousName)
+	})
+	if err := configRepository.SetServerURL(serverURL); err != nil {
+		t.Fatal(err)
+	}
+
+	h := &Handlers{
+		cache:            cache.New(),
+		configRepository: configRepository,
+		stream:           &stream.Service{},
+	}
+	t.Cleanup(h.cache.Stop)
+	return h
+}
+
+func requestScraperPage(t *testing.T, h *Handlers, url string) string {
+	t.Helper()
+	req := httptest.NewRequest(http.MethodGet, url, nil)
+	req.Header.Set("User-Agent", "Mastodon")
+	response := httptest.NewRecorder()
+	h.IndexHandler(response, req)
+	if response.Code != http.StatusOK {
+		t.Fatalf("status for %s = %d, want %d", url, response.Code, http.StatusOK)
+	}
+	return response.Body.String()
+}
+
+func TestScraperPageUsesRequestHostWithoutServerURL(t *testing.T) {
+	h := newScraperTestHandlers(t, "")
+
+	for _, host := range []string{"first.example", "second.example", "first.example"} {
+		body := requestScraperPage(t, h, "http://"+host+"/")
+		want := `<meta property="og:url" content="http://` + host + `/">`
+		if !strings.Contains(body, want) {
+			t.Errorf("page for %s does not contain %s", host, want)
+		}
+	}
+}
+
+func TestScraperPageUsesConfiguredServerURL(t *testing.T) {
+	h := newScraperTestHandlers(t, "https://stream.example")
+
+	body := requestScraperPage(t, h, "http://other.example/some/index.html")
+	for _, want := range []string{
+		`<meta property="og:url" content="https://stream.example/">`,
+		`<meta property="og:image" content="https://stream.example/logo/external">`,
+		`content="https://stream.example/hls/stream.m3u8"`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("page does not contain %s", want)
+		}
+	}
+	if strings.Contains(body, "other.example") {
+		t.Error("page contains the request host")
+	}
+
+	// A changed server name shouldn't show up until the cached page expires.
+	if err := h.configRepository.SetServerName("Renamed server"); err != nil {
+		t.Fatal(err)
+	}
+	if got := requestScraperPage(t, h, "http://stream.example/"); got != body {
+		t.Error("second request was not served from the cache")
+	}
+}
 
 func TestRequestAcceptsVideo(t *testing.T) {
 	tests := []struct {
