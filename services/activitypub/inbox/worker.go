@@ -21,6 +21,7 @@ import (
 
 	"github.com/owncast/owncast/models"
 	"github.com/owncast/owncast/services/activitypub/apmodels"
+	"github.com/owncast/owncast/utils"
 )
 
 func (s *Service) handle(request apmodels.InboxRequest) {
@@ -53,7 +54,7 @@ func (s *Service) handleVerifiedIngress(ctx context.Context, body []byte, keyOwn
 		log.Warnf("rejecting inbound activity: actor %q has no signing key owner", actorIRI)
 		return false
 	}
-	if !sameActorOrigin(actorIRI, keyOwner) {
+	if !sameActorIdentity(actorIRI, keyOwner) {
 		log.Warnf("rejecting inbound activity: actor %q does not match signing key owner %q", actorIRI, keyOwner.String())
 		return false
 	}
@@ -104,15 +105,34 @@ func iriFromRawActor(raw json.RawMessage) (string, error) {
 	return "", errors.New("unable to determine actor IRI from activity")
 }
 
-// sameActorOrigin reports whether the activity actor IRI and the verified key
-// owner share the same host. Cross-host mismatches are rejected, which is what
-// prevents one server from forging activities as another.
-func sameActorOrigin(actorIRI string, keyOwner *url.URL) bool {
+// sameActorIdentity reports whether the activity actor IRI and the verified key
+// owner identify the same actor after URL normalization.
+func sameActorIdentity(actorIRI string, keyOwner *url.URL) bool {
 	actor, err := url.Parse(actorIRI)
+	if err != nil || keyOwner == nil {
+		return false
+	}
+
+	owner := *keyOwner
+	owner.Fragment = ""
+	return sameNormalizedIRI(actor, &owner)
+}
+
+func sameNormalizedIRI(left, right *url.URL) bool {
+	if left == nil || right == nil {
+		return false
+	}
+
+	normalizedLeft, err := utils.CanonicalizeURL(*left)
 	if err != nil {
 		return false
 	}
-	return actor.Hostname() != "" && strings.EqualFold(actor.Hostname(), keyOwner.Hostname())
+	normalizedRight, err := utils.CanonicalizeURL(*right)
+	if err != nil {
+		return false
+	}
+
+	return normalizedLeft.String() == normalizedRight.String()
 }
 
 // maxRequestDateAge / maxRequestDateSkew bound how far an inbound request's
@@ -203,6 +223,33 @@ func verifyRequestBody(request *http.Request, body []byte) error {
 	return errors.New("request body digest does not match")
 }
 
+func (s *Service) publishedSigningKeyPEM(publicKeyID, actorIRI *url.URL) (string, error) {
+	actor, err := s.resolver.GetResolvedActorFromIRI(actorIRI.String())
+	if err != nil {
+		return "", errors.Wrap(err, "failed to resolve signing key owner actor")
+	}
+	if !sameNormalizedIRI(actorIRI, actor.ActorIri) {
+		return "", errors.New("resolved actor ID does not match signing key owner")
+	}
+
+	publicKeys := actor.W3IDSecurityV1PublicKey
+	if publicKeys == nil {
+		return "", errors.New("signing key owner actor has no public keys")
+	}
+
+	for iter := publicKeys.Begin(); iter != publicKeys.End(); iter = iter.Next() {
+		if !iter.IsW3IDSecurityV1PublicKey() {
+			continue
+		}
+		key := iter.Get()
+		if keyID := key.GetJSONLDId(); keyID != nil && sameNormalizedIRI(publicKeyID, keyID.Get()) {
+			return apmodels.GetPublicKeyPem(key)
+		}
+	}
+
+	return "", errors.New("signing key ID is not published by its owner actor")
+}
+
 // Verify validates the HTTP signature of an inbound request against the
 // signing actor's public key and checks it against blocked domains/actors. On
 // success it returns the verified key owner's actor IRI (used by the caller to
@@ -272,6 +319,9 @@ func (s *Service) Verify(request *http.Request, body []byte) (*url.URL, error) {
 	if !strings.EqualFold(pubKeyID.Hostname(), publicKeyActorIRI.Hostname()) {
 		return nil, fmt.Errorf("public key host does not match key owner host")
 	}
+	owner := *publicKeyActorIRI
+	owner.Fragment = ""
+	publicKeyActorIRI = &owner
 
 	// Test to see if the actor is in the list of blocked federated domains.
 	if s.isBlockedDomain(publicKeyActorIRI.Hostname()) {
@@ -283,9 +333,9 @@ func (s *Service) Verify(request *http.Request, body []byte) (*url.URL, error) {
 		return nil, err
 	}
 
-	key, err := apmodels.GetPublicKeyPem(publicKey)
+	key, err := s.publishedSigningKeyPEM(pubKeyID, publicKeyActorIRI)
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to get public key PEM")
+		return nil, err
 	}
 	block, _ := pem.Decode([]byte(key))
 	if block == nil {

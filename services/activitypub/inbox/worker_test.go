@@ -159,6 +159,12 @@ func TestHandleVerifiedIngress(t *testing.T) {
 			wantEvent: true,
 		},
 		{
+			name:      "same host different actor",
+			body:      `{"type":"Like","actor":"https://remote.example/users/bob"}`,
+			keyOwner:  "https://remote.example/users/alice#main-key",
+			wantEvent: false,
+		},
+		{
 			name:     "mismatched actor",
 			body:     `{"type":"Like","actor":"https://forged.example/users/alice"}`,
 			keyOwner: "https://remote.example/users/alice#main-key",

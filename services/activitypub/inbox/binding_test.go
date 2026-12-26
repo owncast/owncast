@@ -57,7 +57,7 @@ func TestActorIRIFromActivity(t *testing.T) {
 	}
 }
 
-func TestSameActorOrigin(t *testing.T) {
+func TestSameActorIdentity(t *testing.T) {
 	keyOwner, _ := url.Parse("https://remote.example/federation/user/streamer")
 
 	tests := []struct {
@@ -66,33 +66,37 @@ func TestSameActorOrigin(t *testing.T) {
 		want     bool
 	}{
 		{
-			name:     "same host exact actor",
+			name:     "same actor",
 			actorIRI: "https://remote.example/federation/user/streamer",
 			want:     true,
 		},
 		{
-			name:     "same host different path",
-			actorIRI: "https://remote.example/federation/user/someoneelse",
-			want:     true,
-		},
-		{
-			name:     "same host case-insensitive",
+			name:     "same actor with normalized host",
 			actorIRI: "https://REMOTE.example/federation/user/streamer",
 			want:     true,
 		},
 		{
-			// The core spoofing case: a different host claiming to be us.
-			name:     "different host is rejected",
+			name:     "same host different actor",
+			actorIRI: "https://remote.example/federation/user/someoneelse",
+			want:     false,
+		},
+		{
+			name:     "same actor different port",
+			actorIRI: "https://remote.example:8443/federation/user/streamer",
+			want:     false,
+		},
+		{
+			name:     "different host",
 			actorIRI: "https://attacker.evil/federation/user/streamer",
 			want:     false,
 		},
 		{
-			name:     "empty actor is rejected",
+			name:     "empty actor",
 			actorIRI: "",
 			want:     false,
 		},
 		{
-			name:     "non-http scheme different host is rejected",
+			name:     "non-http scheme",
 			actorIRI: "javascript:alert(1)",
 			want:     false,
 		},
@@ -100,8 +104,8 @@ func TestSameActorOrigin(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := sameActorOrigin(tt.actorIRI, keyOwner); got != tt.want {
-				t.Errorf("sameActorOrigin(%q) = %v, want %v", tt.actorIRI, got, tt.want)
+			if got := sameActorIdentity(tt.actorIRI, keyOwner); got != tt.want {
+				t.Errorf("sameActorIdentity(%q) = %v, want %v", tt.actorIRI, got, tt.want)
 			}
 		})
 	}

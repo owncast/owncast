@@ -9,6 +9,7 @@ import (
 	"encoding/pem"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"testing"
 	"time"
 
@@ -106,5 +107,80 @@ func TestVerifyRejectsCrossHostKeyOwner(t *testing.T) {
 	owner, err := service.Verify(request, body)
 	if err == nil {
 		t.Fatalf("expected cross-host key ownership to be rejected, got owner %v", owner)
+	}
+}
+
+func TestPublishedSigningKeyPEM(t *testing.T) {
+	const ownerPath = "/actors/alice"
+	const publishedPEM = "actor's published key"
+
+	var server *httptest.Server
+	server = httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/activity+json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"@context":          []string{"https://www.w3.org/ns/activitystreams", "https://w3id.org/security/v1"},
+			"id":                server.URL + ownerPath,
+			"type":              "Person",
+			"preferredUsername": "alice",
+			"inbox":             server.URL + ownerPath + "/inbox",
+			"publicKey": map[string]any{
+				"id":           server.URL + "/key",
+				"owner":        server.URL + ownerPath,
+				"publicKeyPem": publishedPEM,
+			},
+		})
+	}))
+	defer server.Close()
+
+	ds, err := datastore.SetupPersistence(":memory:", t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = ds.DB.Close() })
+	cfg := configrepository.New(ds)
+	localPrivatePEM, localPublicPEM, err := apcrypto.GenerateKeys()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, set := range []func() error{
+		func() error { return cfg.SetServerURL("https://local.example") },
+		func() error { return cfg.SetFederationUsername("streamer") },
+		func() error { return cfg.SetPrivateKey(string(localPrivatePEM)) },
+		func() error { return cfg.SetPublicKey(string(localPublicPEM)) },
+	} {
+		if err := set(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	localSigner := apcrypto.New(apcrypto.Deps{ConfigRepository: cfg})
+	builder := apmodels.New(apmodels.Deps{ConfigRepository: cfg, Signer: localSigner})
+	resolver := resolvers.New(resolvers.Deps{ConfigRepository: cfg, Builder: builder, Signer: localSigner})
+	service := New(Deps{ConfigRepository: cfg, Resolver: resolver})
+	owner, err := url.Parse(server.URL + ownerPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	keyID, err := url.Parse(server.URL + "/key")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := service.publishedSigningKeyPEM(keyID, owner)
+	if err != nil || got != publishedPEM {
+		t.Fatalf("publishedSigningKeyPEM() = %q, %v, want published key", got, err)
+	}
+
+	unpublishedKeyID, err := url.Parse(server.URL + "/other-key")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := service.publishedSigningKeyPEM(unpublishedKeyID, owner); err == nil {
+		t.Fatal("accepted a same-host key ID not published by the owner actor")
+	}
+
+	otherOwner := *owner
+	otherOwner.Path = "/actors/jordan"
+	if _, err := service.publishedSigningKeyPEM(keyID, &otherOwner); err == nil {
+		t.Fatal("accepted a key published by a different actor")
 	}
 }
