@@ -41,7 +41,7 @@ func TestIPAddressInternal(t *testing.T) {
 }
 
 func TestIsHostnameInternalFailsClosed(t *testing.T) {
-	if !isHostnameInternal("does-not-exist.invalid", false) {
+	if !isHostnameInternal(t.Context(), "does-not-exist.invalid", false) {
 		t.Fatal("unresolvable hostname should be rejected")
 	}
 }

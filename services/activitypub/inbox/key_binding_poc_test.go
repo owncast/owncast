@@ -146,19 +146,21 @@ func TestVerifyPublishedActorKey(t *testing.T) {
 	resolver := resolvers.New(resolvers.Deps{ConfigRepository: cfg, Builder: builder, Signer: localSigner})
 	service := New(Deps{ConfigRepository: cfg, Resolver: resolver, Followers: followersrepository.New(ds)})
 	for _, tt := range []struct {
-		name        string
-		fragment    string
-		username    string
-		ownerScheme string
-		linked      bool
-		unpublished bool
-		wantError   string
+		name           string
+		fragment       string
+		username       string
+		ownerScheme    string
+		linked         bool
+		unpublished    bool
+		differentOwner bool
+		wantError      string
 	}{
 		{name: "embedded key", username: "alice"},
 		{name: "actor ID with fragment", fragment: "#alice", username: "alice"},
 		{name: "actor without username"},
 		{name: "linked key", username: "alice", linked: true},
 		{name: "unpublished key", username: "alice", linked: true, unpublished: true, wantError: "signing key ID is not published by its owner actor"},
+		{name: "published key with different owner", username: "alice", linked: true, differentOwner: true, wantError: "published key owner does not match actor ID"},
 		{name: "non-HTTPS owner", username: "alice", ownerScheme: "http", linked: true, wantError: "public key owner must use HTTPS"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
@@ -188,6 +190,9 @@ func TestVerifyPublishedActorKey(t *testing.T) {
 					profile["preferredUsername"] = tt.username
 				}
 				switch {
+				case tt.differentOwner:
+					key["owner"] = base + "/other-profile"
+					profile["publicKey"] = key
 				case tt.unpublished:
 					profile["publicKey"] = base + keyPath + "#other-key"
 				case tt.linked:

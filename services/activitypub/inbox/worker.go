@@ -240,6 +240,9 @@ func (s *Service) publishedSigningKeyPEM(ctx context.Context, publicKeyID, actor
 	if publishedKey == nil {
 		return "", errors.New("signing key ID is not published by its owner actor")
 	}
+	if owner := publishedKey.GetW3IDSecurityV1Owner(); owner == nil || !sameNormalizedIRI(actorIRI, owner.Get()) {
+		return "", errors.New("published key owner does not match actor ID")
+	}
 	return apmodels.GetPublicKeyPem(publishedKey)
 }
 

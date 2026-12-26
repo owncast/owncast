@@ -60,7 +60,7 @@ func (r *Resolver) ResolveIRI(c context.Context, iri string, callbacks ...interf
 	if err != nil {
 		return errors.Wrap(err, "unable to parse IRI for resolution")
 	}
-	if utils.IsHostnameInternal(parsedIRI.Hostname()) {
+	if utils.IsHostnameInternalContext(c, parsedIRI.Hostname()) {
 		return errors.Errorf("refusing to resolve internal address: %s", iri)
 	}
 

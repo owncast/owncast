@@ -189,7 +189,7 @@ func outboundRedirectPolicy(allowInternal bool) func(*http.Request, []*http.Requ
 		if len(via) > 0 && via[len(via)-1].URL.Scheme == httpsScheme && req.URL.Scheme != httpsScheme {
 			return errors.New("refusing to follow redirect from HTTPS to HTTP")
 		}
-		if isHostnameInternal(req.URL.Hostname(), allowInternal) {
+		if isHostnameInternal(req.Context(), req.URL.Hostname(), allowInternal) {
 			return fmt.Errorf("refusing to follow redirect to non-public host: %s", req.URL.Hostname())
 		}
 		return nil
@@ -206,7 +206,7 @@ func ValidatePublicHTTPSURL(rawURL string) error {
 	if parsed.Scheme != httpsScheme || parsed.Hostname() == "" {
 		return errors.New("URL must use HTTPS and include a host")
 	}
-	if isHostnameInternal(parsed.Hostname(), false) {
+	if isHostnameInternal(context.Background(), parsed.Hostname(), false) {
 		return fmt.Errorf("URL host %q is not publicly routable", parsed.Hostname())
 	}
 	return nil
