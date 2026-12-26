@@ -218,7 +218,7 @@ func verifyRequestBody(request *http.Request, body []byte) error {
 	return errors.New("request body digest does not match")
 }
 
-func (s *Service) publishedSigningKeyPEM(publicKeyID, actorIRI *url.URL, resolvedKey vocab.W3IDSecurityV1PublicKey) (string, error) {
+func (s *Service) publishedSigningKeyPEM(ctx context.Context, publicKeyID, actorIRI *url.URL, resolvedKey vocab.W3IDSecurityV1PublicKey) (string, error) {
 	var publishedKey vocab.W3IDSecurityV1PublicKey
 	readActor := func(actor apmodels.ExternalEntity) error {
 		if id := actor.GetJSONLDId(); id == nil || !sameNormalizedIRI(actorIRI, id.Get()) {
@@ -229,7 +229,7 @@ func (s *Service) publishedSigningKeyPEM(publicKeyID, actorIRI *url.URL, resolve
 	}
 
 	err := s.resolver.ResolveIRI(
-		context.Background(), actorIRI.String(),
+		ctx, actorIRI.String(),
 		func(_ context.Context, actor vocab.ActivityStreamsPerson) error { return readActor(actor) },
 		func(_ context.Context, actor vocab.ActivityStreamsService) error { return readActor(actor) },
 		func(_ context.Context, actor vocab.ActivityStreamsApplication) error { return readActor(actor) },
@@ -315,7 +315,10 @@ func (s *Service) Verify(request *http.Request, body []byte) (*url.URL, error) {
 		return nil, errors.New("Unable to determine algorithm to verify request")
 	}
 
-	publicKey, err := s.resolver.GetResolvedPublicKeyFromIRI(pubKeyID.String())
+	// Inbox workers run after the HTTP response. Share one lookup budget across both fetches.
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(request.Context()), 8*time.Second)
+	defer cancel()
+	publicKey, err := s.resolver.GetResolvedPublicKeyFromIRI(ctx, pubKeyID.String())
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to resolve actor from IRI to fetch key")
 	}
@@ -327,6 +330,9 @@ func (s *Service) Verify(request *http.Request, body []byte) (*url.URL, error) {
 
 	if publicKeyActorIRI == nil {
 		return nil, errors.New("public key has no owner")
+	}
+	if publicKeyActorIRI.Scheme != pubKeyID.Scheme {
+		return nil, errors.New("public key owner must use HTTPS")
 	}
 
 	if !strings.EqualFold(pubKeyID.Hostname(), publicKeyActorIRI.Hostname()) {
@@ -343,7 +349,7 @@ func (s *Service) Verify(request *http.Request, body []byte) (*url.URL, error) {
 		return nil, err
 	}
 
-	key, err := s.publishedSigningKeyPEM(pubKeyID, publicKeyActorIRI, publicKey)
+	key, err := s.publishedSigningKeyPEM(ctx, pubKeyID, publicKeyActorIRI, publicKey)
 	if err != nil {
 		return nil, err
 	}

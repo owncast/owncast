@@ -149,14 +149,17 @@ func TestVerifyPublishedActorKey(t *testing.T) {
 		name        string
 		fragment    string
 		username    string
+		ownerScheme string
 		linked      bool
 		unpublished bool
+		wantError   string
 	}{
 		{name: "embedded key", username: "alice"},
 		{name: "actor ID with fragment", fragment: "#alice", username: "alice"},
 		{name: "actor without username"},
 		{name: "linked key", username: "alice", linked: true},
-		{name: "unpublished key", username: "alice", linked: true, unpublished: true},
+		{name: "unpublished key", username: "alice", linked: true, unpublished: true, wantError: "signing key ID is not published by its owner actor"},
+		{name: "non-HTTPS owner", username: "alice", ownerScheme: "http", linked: true, wantError: "public key owner must use HTTPS"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			const profilePath = "/profile"
@@ -167,6 +170,9 @@ func TestVerifyPublishedActorKey(t *testing.T) {
 			server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				base := "https://" + r.Host
 				actorID := base + profilePath + tt.fragment
+				if tt.ownerScheme != "" {
+					actorID = tt.ownerScheme + "://" + r.Host + profilePath + tt.fragment
+				}
 				keyID := base + keyPath + "#main-key"
 				key := map[string]any{"id": keyID, "owner": actorID, "publicKeyPem": publicPEM}
 				contexts := []string{"https://www.w3.org/ns/activitystreams", "https://w3id.org/security/v1"}
@@ -212,9 +218,9 @@ func TestVerifyPublishedActorKey(t *testing.T) {
 				t.Fatal(err)
 			}
 			owner, err := service.Verify(request, body)
-			if tt.unpublished {
-				if err == nil || err.Error() != "signing key ID is not published by its owner actor" {
-					t.Fatalf("Verify() error = %v, want unpublished key rejection", err)
+			if tt.wantError != "" {
+				if err == nil || err.Error() != tt.wantError {
+					t.Fatalf("Verify() error = %v, want %q", err, tt.wantError)
 				}
 				return
 			}
