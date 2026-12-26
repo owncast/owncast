@@ -118,7 +118,7 @@ Owncast can send direct messages to specific actors (used for replying to engage
 ### HTTP Signatures
 
 - **Outbound**: All `POST` requests are signed using RSA-SHA256. Signed headers are `(request-target)`, `host`, `date`, and `digest`. A fresh signature is generated for every delivery attempt.
-- **Inbound**: Activities are accepted over HTTP (`202 Accepted`) and verified asynchronously. The activity's actor must match the signing key's owner, and that actor must publish the key used to verify the HTTP signature. Activities that do not meet these requirements are discarded.
+- **Inbound**: Activities are accepted over HTTP (`202 Accepted`) and verified asynchronously. The activity's full actor ID must match the signing key's owner. The actor can embed the verification key or link to it by its full key ID. Activities that do not meet these requirements are discarded.
 - **GET requests** to the actor, outbox, and followers endpoints do not require signatures.
 
 ### Private mode

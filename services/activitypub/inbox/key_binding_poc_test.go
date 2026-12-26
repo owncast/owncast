@@ -2,6 +2,7 @@ package inbox
 
 import (
 	"bytes"
+	"context"
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/x509"
@@ -9,7 +10,6 @@ import (
 	"encoding/pem"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
 	"testing"
 	"time"
 
@@ -110,27 +110,16 @@ func TestVerifyRejectsCrossHostKeyOwner(t *testing.T) {
 	}
 }
 
-func TestPublishedSigningKeyPEM(t *testing.T) {
-	const ownerPath = "/actors/alice"
-	const publishedPEM = "actor's published key"
-
-	var server *httptest.Server
-	server = httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("Content-Type", "application/activity+json")
-		_ = json.NewEncoder(w).Encode(map[string]any{
-			"@context":          []string{"https://www.w3.org/ns/activitystreams", "https://w3id.org/security/v1"},
-			"id":                server.URL + ownerPath,
-			"type":              "Person",
-			"preferredUsername": "alice",
-			"inbox":             server.URL + ownerPath + "/inbox",
-			"publicKey": map[string]any{
-				"id":           server.URL + "/key",
-				"owner":        server.URL + ownerPath,
-				"publicKeyPem": publishedPEM,
-			},
-		})
-	}))
-	defer server.Close()
+func TestVerifyPublishedActorKey(t *testing.T) {
+	peerKey, err := rsa.GenerateKey(rand.Reader, 2048)
+	if err != nil {
+		t.Fatal(err)
+	}
+	publicDER, err := x509.MarshalPKIXPublicKey(&peerKey.PublicKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	publicPEM := string(pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: publicDER}))
 
 	ds, err := datastore.SetupPersistence(":memory:", t.TempDir())
 	if err != nil {
@@ -155,32 +144,86 @@ func TestPublishedSigningKeyPEM(t *testing.T) {
 	localSigner := apcrypto.New(apcrypto.Deps{ConfigRepository: cfg})
 	builder := apmodels.New(apmodels.Deps{ConfigRepository: cfg, Signer: localSigner})
 	resolver := resolvers.New(resolvers.Deps{ConfigRepository: cfg, Builder: builder, Signer: localSigner})
-	service := New(Deps{ConfigRepository: cfg, Resolver: resolver})
-	owner, err := url.Parse(server.URL + ownerPath)
-	if err != nil {
-		t.Fatal(err)
-	}
+	service := New(Deps{ConfigRepository: cfg, Resolver: resolver, Followers: followersrepository.New(ds)})
+	for _, tt := range []struct {
+		name        string
+		fragment    string
+		username    string
+		linked      bool
+		unpublished bool
+	}{
+		{name: "embedded key", username: "alice"},
+		{name: "actor ID with fragment", fragment: "#alice", username: "alice"},
+		{name: "actor without username"},
+		{name: "linked key", username: "alice", linked: true},
+		{name: "unpublished key", username: "alice", linked: true, unpublished: true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			const profilePath = "/profile"
+			keyPath := profilePath
+			if tt.linked {
+				keyPath = "/keys/alice"
+			}
+			server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				base := "https://" + r.Host
+				actorID := base + profilePath + tt.fragment
+				keyID := base + keyPath + "#main-key"
+				key := map[string]any{"id": keyID, "owner": actorID, "publicKeyPem": publicPEM}
+				contexts := []string{"https://www.w3.org/ns/activitystreams", "https://w3id.org/security/v1"}
+				w.Header().Set("Content-Type", "application/activity+json")
+				if tt.linked && r.URL.Path == keyPath {
+					key["@context"] = contexts
+					key["type"] = "PublicKey"
+					_ = json.NewEncoder(w).Encode(key)
+					return
+				}
+				profile := map[string]any{"@context": contexts, "id": actorID, "type": "Person", "inbox": base + "/inbox"}
+				if tt.username != "" {
+					profile["preferredUsername"] = tt.username
+				}
+				switch {
+				case tt.unpublished:
+					profile["publicKey"] = base + keyPath + "#other-key"
+				case tt.linked:
+					profile["publicKey"] = keyID
+				default:
+					profile["publicKey"] = key
+				}
+				_ = json.NewEncoder(w).Encode(profile)
+			}))
+			defer server.Close()
 
-	keyID, err := url.Parse(server.URL + "/key")
-	if err != nil {
-		t.Fatal(err)
-	}
-	got, err := service.publishedSigningKeyPEM(keyID, owner)
-	if err != nil || got != publishedPEM {
-		t.Fatalf("publishedSigningKeyPEM() = %q, %v, want published key", got, err)
-	}
-
-	unpublishedKeyID, err := url.Parse(server.URL + "/other-key")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := service.publishedSigningKeyPEM(unpublishedKeyID, owner); err == nil {
-		t.Fatal("accepted a same-host key ID not published by the owner actor")
-	}
-
-	otherOwner := *owner
-	otherOwner.Path = "/actors/jordan"
-	if _, err := service.publishedSigningKeyPEM(keyID, &otherOwner); err == nil {
-		t.Fatal("accepted a key published by a different actor")
+			actorID := server.URL + profilePath + tt.fragment
+			body := []byte(`{"type":"Like","actor":"` + actorID + `"}`)
+			request, err := http.NewRequest(http.MethodPost, "https://local.example/inbox", bytes.NewReader(body))
+			if err != nil {
+				t.Fatal(err)
+			}
+			request.Header.Set("Date", time.Now().UTC().Format(http.TimeFormat))
+			request.Header.Set("Host", request.URL.Host)
+			signer, _, err := httpsig.NewSigner(
+				[]httpsig.Algorithm{httpsig.RSA_SHA256}, httpsig.DigestSha256,
+				[]string{httpsig.RequestTarget, "host", "date", "digest"}, httpsig.Signature, 0,
+			)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := signer.SignRequest(peerKey, server.URL+keyPath+"#main-key", request, body); err != nil {
+				t.Fatal(err)
+			}
+			owner, err := service.Verify(request, body)
+			if tt.unpublished {
+				if err == nil || err.Error() != "signing key ID is not published by its owner actor" {
+					t.Fatalf("Verify() error = %v, want unpublished key rejection", err)
+				}
+				return
+			}
+			if err != nil || owner == nil || owner.String() != actorID {
+				t.Fatalf("Verify() = %v, %v; want %s", owner, err, actorID)
+			}
+			if !service.handleVerifiedIngress(context.Background(), body, owner) {
+				t.Fatal("matching actor did not pass ingress")
+			}
+		})
 	}
 }

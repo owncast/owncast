@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"code.superseriousbusiness.org/activity/streams/vocab"
 	"github.com/go-fed/httpsig"
 	"github.com/pkg/errors"
 	log "github.com/sirupsen/logrus"
@@ -109,13 +110,7 @@ func iriFromRawActor(raw json.RawMessage) (string, error) {
 // owner identify the same actor after URL normalization.
 func sameActorIdentity(actorIRI string, keyOwner *url.URL) bool {
 	actor, err := url.Parse(actorIRI)
-	if err != nil || keyOwner == nil {
-		return false
-	}
-
-	owner := *keyOwner
-	owner.Fragment = ""
-	return sameNormalizedIRI(actor, &owner)
+	return err == nil && sameNormalizedIRI(actor, keyOwner)
 }
 
 func sameNormalizedIRI(left, right *url.URL) bool {
@@ -223,31 +218,49 @@ func verifyRequestBody(request *http.Request, body []byte) error {
 	return errors.New("request body digest does not match")
 }
 
-func (s *Service) publishedSigningKeyPEM(publicKeyID, actorIRI *url.URL) (string, error) {
-	actor, err := s.resolver.GetResolvedActorFromIRI(actorIRI.String())
+func (s *Service) publishedSigningKeyPEM(publicKeyID, actorIRI *url.URL, resolvedKey vocab.W3IDSecurityV1PublicKey) (string, error) {
+	var publishedKey vocab.W3IDSecurityV1PublicKey
+	readActor := func(actor apmodels.ExternalEntity) error {
+		if id := actor.GetJSONLDId(); id == nil || !sameNormalizedIRI(actorIRI, id.Get()) {
+			return errors.New("resolved actor ID does not match signing key owner")
+		}
+		publishedKey = findPublishedSigningKey(actor.GetW3IDSecurityV1PublicKey(), publicKeyID, resolvedKey)
+		return nil
+	}
+
+	err := s.resolver.ResolveIRI(
+		context.Background(), actorIRI.String(),
+		func(_ context.Context, actor vocab.ActivityStreamsPerson) error { return readActor(actor) },
+		func(_ context.Context, actor vocab.ActivityStreamsService) error { return readActor(actor) },
+		func(_ context.Context, actor vocab.ActivityStreamsApplication) error { return readActor(actor) },
+	)
 	if err != nil {
 		return "", errors.Wrap(err, "failed to resolve signing key owner actor")
 	}
-	if !sameNormalizedIRI(actorIRI, actor.ActorIri) {
-		return "", errors.New("resolved actor ID does not match signing key owner")
+	if publishedKey == nil {
+		return "", errors.New("signing key ID is not published by its owner actor")
 	}
+	return apmodels.GetPublicKeyPem(publishedKey)
+}
 
-	publicKeys := actor.W3IDSecurityV1PublicKey
-	if publicKeys == nil {
-		return "", errors.New("signing key owner actor has no public keys")
+func findPublishedSigningKey(keys vocab.W3IDSecurityV1PublicKeyProperty, publicKeyID *url.URL, resolvedKey vocab.W3IDSecurityV1PublicKey) vocab.W3IDSecurityV1PublicKey {
+	if keys == nil {
+		return nil
 	}
-
-	for iter := publicKeys.Begin(); iter != publicKeys.End(); iter = iter.Next() {
-		if !iter.IsW3IDSecurityV1PublicKey() {
-			continue
+	for iter := keys.Begin(); iter != keys.End(); iter = iter.Next() {
+		switch {
+		case iter.IsW3IDSecurityV1PublicKey():
+			if keyID := iter.Get().GetJSONLDId(); keyID != nil && sameNormalizedIRI(publicKeyID, keyID.Get()) {
+				return iter.Get()
+			}
+		case iter.IsIRI() && sameNormalizedIRI(publicKeyID, iter.GetIRI()):
+			// Verify resolved this key and used its owner to fetch this actor.
+			if keyID := resolvedKey.GetJSONLDId(); keyID != nil && sameNormalizedIRI(publicKeyID, keyID.Get()) {
+				return resolvedKey
+			}
 		}
-		key := iter.Get()
-		if keyID := key.GetJSONLDId(); keyID != nil && sameNormalizedIRI(publicKeyID, keyID.Get()) {
-			return apmodels.GetPublicKeyPem(key)
-		}
 	}
-
-	return "", errors.New("signing key ID is not published by its owner actor")
+	return nil
 }
 
 // Verify validates the HTTP signature of an inbound request against the
@@ -319,9 +332,6 @@ func (s *Service) Verify(request *http.Request, body []byte) (*url.URL, error) {
 	if !strings.EqualFold(pubKeyID.Hostname(), publicKeyActorIRI.Hostname()) {
 		return nil, fmt.Errorf("public key host does not match key owner host")
 	}
-	owner := *publicKeyActorIRI
-	owner.Fragment = ""
-	publicKeyActorIRI = &owner
 
 	// Test to see if the actor is in the list of blocked federated domains.
 	if s.isBlockedDomain(publicKeyActorIRI.Hostname()) {
@@ -333,7 +343,7 @@ func (s *Service) Verify(request *http.Request, body []byte) (*url.URL, error) {
 		return nil, err
 	}
 
-	key, err := s.publishedSigningKeyPEM(pubKeyID, publicKeyActorIRI)
+	key, err := s.publishedSigningKeyPEM(pubKeyID, publicKeyActorIRI, publicKey)
 	if err != nil {
 		return nil, err
 	}
