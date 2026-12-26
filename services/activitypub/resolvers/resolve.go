@@ -60,7 +60,7 @@ func (r *Resolver) ResolveIRI(c context.Context, iri string, callbacks ...interf
 	if err != nil {
 		return errors.Wrap(err, "unable to parse IRI for resolution")
 	}
-	if utils.IsHostnameInternal(parsedIRI.Hostname()) {
+	if utils.IsHostnameInternalContext(c, parsedIRI.Hostname()) {
 		return errors.Errorf("refusing to resolve internal address: %s", iri)
 	}
 
@@ -141,7 +141,7 @@ func (r *Resolver) GetResolvedActorFromActorProperty(actor vocab.ActivityStreams
 }
 
 // GetResolvedPublicKeyFromIRI will resolve a publicKey IRI string to a vocab.W3IDSecurityV1PublicKey.
-func (r *Resolver) GetResolvedPublicKeyFromIRI(publicKeyIRI string) (vocab.W3IDSecurityV1PublicKey, error) {
+func (r *Resolver) GetResolvedPublicKeyFromIRI(ctx context.Context, publicKeyIRI string) (vocab.W3IDSecurityV1PublicKey, error) {
 	var err error
 	var pubkey vocab.W3IDSecurityV1PublicKey
 	resolved := false
@@ -191,7 +191,7 @@ func (r *Resolver) GetResolvedPublicKeyFromIRI(publicKeyIRI string) (vocab.W3IDS
 		return nil
 	}
 
-	if e := r.ResolveIRI(context.Background(), publicKeyIRI, personCallback, serviceCallback, applicationCallback, pubkeyCallback); e != nil {
+	if e := r.ResolveIRI(ctx, publicKeyIRI, personCallback, serviceCallback, applicationCallback, pubkeyCallback); e != nil {
 		err = e
 	}
 

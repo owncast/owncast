@@ -56,10 +56,18 @@ func AllowInternalFederation() bool {
 // connects only to the public subset.
 // Returns false if OWNCAST_ALLOW_INTERNAL_FEDERATION is set to "true".
 func IsHostnameInternal(hostname string) bool {
-	return isHostnameInternal(hostname, AllowInternalFederation())
+	return IsHostnameInternalContext(context.Background(), hostname)
 }
 
-func isHostnameInternal(hostname string, allowInternal bool) bool {
+// IsHostnameInternalContext checks the hostname within the caller's lookup budget.
+func IsHostnameInternalContext(ctx context.Context, hostname string) bool {
+	return isHostnameInternal(ctx, hostname, AllowInternalFederation())
+}
+
+func isHostnameInternal(ctx context.Context, hostname string, allowInternal bool) bool {
+	if ctx.Err() != nil {
+		return true
+	}
 	if allowInternal {
 		return false
 	}
@@ -67,7 +75,7 @@ func isHostnameInternal(hostname string, allowInternal bool) bool {
 		return isIPAddressInternal(ip)
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 	ips, err := net.DefaultResolver.LookupIPAddr(ctx, hostname)
 	if err != nil || len(ips) == 0 {

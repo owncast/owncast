@@ -15,12 +15,14 @@ import (
 	"strings"
 	"time"
 
+	"code.superseriousbusiness.org/activity/streams/vocab"
 	"github.com/go-fed/httpsig"
 	"github.com/pkg/errors"
 	log "github.com/sirupsen/logrus"
 
 	"github.com/owncast/owncast/models"
 	"github.com/owncast/owncast/services/activitypub/apmodels"
+	"github.com/owncast/owncast/utils"
 )
 
 func (s *Service) handle(request apmodels.InboxRequest) {
@@ -53,7 +55,7 @@ func (s *Service) handleVerifiedIngress(ctx context.Context, body []byte, keyOwn
 		log.Warnf("rejecting inbound activity: actor %q has no signing key owner", actorIRI)
 		return false
 	}
-	if !sameActorOrigin(actorIRI, keyOwner) {
+	if !sameActorIdentity(actorIRI, keyOwner) {
 		log.Warnf("rejecting inbound activity: actor %q does not match signing key owner %q", actorIRI, keyOwner.String())
 		return false
 	}
@@ -104,15 +106,28 @@ func iriFromRawActor(raw json.RawMessage) (string, error) {
 	return "", errors.New("unable to determine actor IRI from activity")
 }
 
-// sameActorOrigin reports whether the activity actor IRI and the verified key
-// owner share the same host. Cross-host mismatches are rejected, which is what
-// prevents one server from forging activities as another.
-func sameActorOrigin(actorIRI string, keyOwner *url.URL) bool {
+// sameActorIdentity reports whether the activity actor IRI and the verified key
+// owner identify the same actor after URL normalization.
+func sameActorIdentity(actorIRI string, keyOwner *url.URL) bool {
 	actor, err := url.Parse(actorIRI)
+	return err == nil && sameNormalizedIRI(actor, keyOwner)
+}
+
+func sameNormalizedIRI(left, right *url.URL) bool {
+	if left == nil || right == nil {
+		return false
+	}
+
+	normalizedLeft, err := utils.CanonicalizeURL(*left)
 	if err != nil {
 		return false
 	}
-	return actor.Hostname() != "" && strings.EqualFold(actor.Hostname(), keyOwner.Hostname())
+	normalizedRight, err := utils.CanonicalizeURL(*right)
+	if err != nil {
+		return false
+	}
+
+	return normalizedLeft.String() == normalizedRight.String()
 }
 
 // maxRequestDateAge / maxRequestDateSkew bound how far an inbound request's
@@ -203,6 +218,54 @@ func verifyRequestBody(request *http.Request, body []byte) error {
 	return errors.New("request body digest does not match")
 }
 
+func (s *Service) publishedSigningKeyPEM(ctx context.Context, publicKeyID, actorIRI *url.URL, resolvedKey vocab.W3IDSecurityV1PublicKey) (string, error) {
+	var publishedKey vocab.W3IDSecurityV1PublicKey
+	readActor := func(actor apmodels.ExternalEntity) error {
+		if id := actor.GetJSONLDId(); id == nil || !sameNormalizedIRI(actorIRI, id.Get()) {
+			return errors.New("resolved actor ID does not match signing key owner")
+		}
+		publishedKey = findPublishedSigningKey(actor.GetW3IDSecurityV1PublicKey(), publicKeyID, resolvedKey)
+		return nil
+	}
+
+	err := s.resolver.ResolveIRI(
+		ctx, actorIRI.String(),
+		func(_ context.Context, actor vocab.ActivityStreamsPerson) error { return readActor(actor) },
+		func(_ context.Context, actor vocab.ActivityStreamsService) error { return readActor(actor) },
+		func(_ context.Context, actor vocab.ActivityStreamsApplication) error { return readActor(actor) },
+	)
+	if err != nil {
+		return "", errors.Wrap(err, "failed to resolve signing key owner actor")
+	}
+	if publishedKey == nil {
+		return "", errors.New("signing key ID is not published by its owner actor")
+	}
+	if owner := publishedKey.GetW3IDSecurityV1Owner(); owner == nil || !sameNormalizedIRI(actorIRI, owner.Get()) {
+		return "", errors.New("published key owner does not match actor ID")
+	}
+	return apmodels.GetPublicKeyPem(publishedKey)
+}
+
+func findPublishedSigningKey(keys vocab.W3IDSecurityV1PublicKeyProperty, publicKeyID *url.URL, resolvedKey vocab.W3IDSecurityV1PublicKey) vocab.W3IDSecurityV1PublicKey {
+	if keys == nil {
+		return nil
+	}
+	for iter := keys.Begin(); iter != keys.End(); iter = iter.Next() {
+		switch {
+		case iter.IsW3IDSecurityV1PublicKey():
+			if keyID := iter.Get().GetJSONLDId(); keyID != nil && sameNormalizedIRI(publicKeyID, keyID.Get()) {
+				return iter.Get()
+			}
+		case iter.IsIRI() && sameNormalizedIRI(publicKeyID, iter.GetIRI()):
+			// Verify resolved this key and used its owner to fetch this actor.
+			if keyID := resolvedKey.GetJSONLDId(); keyID != nil && sameNormalizedIRI(publicKeyID, keyID.Get()) {
+				return resolvedKey
+			}
+		}
+	}
+	return nil
+}
+
 // Verify validates the HTTP signature of an inbound request against the
 // signing actor's public key and checks it against blocked domains/actors. On
 // success it returns the verified key owner's actor IRI (used by the caller to
@@ -255,7 +318,10 @@ func (s *Service) Verify(request *http.Request, body []byte) (*url.URL, error) {
 		return nil, errors.New("Unable to determine algorithm to verify request")
 	}
 
-	publicKey, err := s.resolver.GetResolvedPublicKeyFromIRI(pubKeyID.String())
+	// Inbox workers run after the HTTP response. Share one lookup budget across both fetches.
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(request.Context()), 8*time.Second)
+	defer cancel()
+	publicKey, err := s.resolver.GetResolvedPublicKeyFromIRI(ctx, pubKeyID.String())
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to resolve actor from IRI to fetch key")
 	}
@@ -267,6 +333,9 @@ func (s *Service) Verify(request *http.Request, body []byte) (*url.URL, error) {
 
 	if publicKeyActorIRI == nil {
 		return nil, errors.New("public key has no owner")
+	}
+	if publicKeyActorIRI.Scheme != pubKeyID.Scheme {
+		return nil, errors.New("public key owner must use HTTPS")
 	}
 
 	if !strings.EqualFold(pubKeyID.Hostname(), publicKeyActorIRI.Hostname()) {
@@ -283,9 +352,9 @@ func (s *Service) Verify(request *http.Request, body []byte) (*url.URL, error) {
 		return nil, err
 	}
 
-	key, err := apmodels.GetPublicKeyPem(publicKey)
+	key, err := s.publishedSigningKeyPEM(ctx, pubKeyID, publicKeyActorIRI, publicKey)
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to get public key PEM")
+		return nil, err
 	}
 	block, _ := pem.Decode([]byte(key))
 	if block == nil {

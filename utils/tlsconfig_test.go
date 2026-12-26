@@ -154,6 +154,18 @@ func TestOutboundRedirectPolicyRejectsNonPublicHost(t *testing.T) {
 	}
 }
 
+func TestOutboundRedirectPolicyHonorsCanceledContext(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://93.184.216.34/push", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := outboundRedirectPolicy(false)(req, nil); err == nil {
+		t.Fatal("expected redirect with a canceled context to be rejected")
+	}
+}
+
 func TestOutboundRedirectPolicyRejectsHTTPSDowngrade(t *testing.T) {
 	req, err := http.NewRequest(http.MethodGet, "http://93.184.216.34/push", nil)
 	if err != nil {

@@ -149,14 +149,24 @@ func TestHandleVerifiedIngress(t *testing.T) {
 		{
 			name:      "matching actor",
 			body:      `{"type":"Like","actor":"https://remote.example/users/alice"}`,
-			keyOwner:  "https://remote.example/users/alice#main-key",
+			keyOwner:  "https://remote.example/users/alice",
 			wantEvent: true,
 		},
 		{
 			name:      "unknown activity type",
 			body:      `{ "type": "FutureActivity", "actor": "https://remote.example/users/alice", "custom": true }`,
-			keyOwner:  "https://remote.example/users/alice#main-key",
+			keyOwner:  "https://remote.example/users/alice",
 			wantEvent: true,
+		},
+		{
+			name:     "same host different actor",
+			body:     `{"type":"Like","actor":"https://remote.example/users/bob"}`,
+			keyOwner: "https://remote.example/users/alice",
+		},
+		{
+			name:     "same path different actor fragment",
+			body:     `{"type":"Like","actor":"https://remote.example/profile#bob"}`,
+			keyOwner: "https://remote.example/profile#alice",
 		},
 		{
 			name:     "mismatched actor",
