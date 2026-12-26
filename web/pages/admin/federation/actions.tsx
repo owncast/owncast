@@ -20,12 +20,12 @@ export interface Action {
 export default function FediverseActions() {
   const [actions, setActions] = useState<Action[]>([]);
   const [totalCount, setTotalCount] = useState<number>(0);
-  const [currentPage, setCurrentPage] = useState<number>(0);
+  const [currentPage, setCurrentPage] = useState<number>(1);
 
   const getActions = async () => {
     try {
       const limit = 50;
-      const offset = currentPage * limit;
+      const offset = (currentPage - 1) * limit;
       const u = `${FEDERATION_ACTIONS}?offset=${offset}&limit=${limit}`;
       const result = await fetchData(u, { auth: true });
       const { results, total } = result;
@@ -116,6 +116,7 @@ export default function FediverseActions() {
           hideOnSinglePage: true,
           showSizeChanger: false,
           total: totalCount,
+          current: currentPage,
         }}
         onChange={pagination => {
           const page = pagination.current;
