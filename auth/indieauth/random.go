@@ -1,34 +1,35 @@
 package indieauth
 
 import (
-	"math/rand"
-	"time"
-	"unsafe"
+	"crypto/rand"
+	"io"
 )
 
 const letterBytes = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
-const (
-	letterIdxBits = 6                    // 6 bits to represent a letter index
-	letterIdxMask = 1<<letterIdxBits - 1 // All 1-bits, as many as letterIdxBits
-	letterIdxMax  = 63 / letterIdxBits   // # of letter indices fitting in 63 bits
-)
 
-var src = rand.NewSource(time.Now().UnixNano())
+var randomReader io.Reader = rand.Reader
 
-func randString(n int) string {
-	b := make([]byte, n)
-	// A src.Int63() generates 63 random bits, enough for letterIdxMax characters!
-	for i, cache, remain := n-1, src.Int63(), letterIdxMax; i >= 0; {
-		if remain == 0 {
-			cache, remain = src.Int63(), letterIdxMax
+func randString(n int) (string, error) {
+	const randomBufferSize = 64
+	const maxUnbiasedByte = byte(256 - (256 % len(letterBytes)))
+
+	result := make([]byte, 0, n)
+	randomBytes := make([]byte, randomBufferSize)
+	for len(result) < n {
+		if _, err := io.ReadFull(randomReader, randomBytes); err != nil {
+			return "", err
 		}
-		if idx := int(cache & letterIdxMask); idx < len(letterBytes) {
-			b[i] = letterBytes[idx]
-			i--
+
+		for _, randomByte := range randomBytes {
+			if randomByte >= maxUnbiasedByte {
+				continue
+			}
+			result = append(result, letterBytes[int(randomByte)%len(letterBytes)])
+			if len(result) == n {
+				break
+			}
 		}
-		cache >>= letterIdxBits
-		remain--
 	}
 
-	return *(*string)(unsafe.Pointer(&b)) // nolint:gosec
+	return string(result), nil
 }
