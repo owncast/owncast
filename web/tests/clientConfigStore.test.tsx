@@ -17,6 +17,7 @@ import {
 import { ClientConfigServiceContext } from '../services/client-config-service';
 import { ChatServiceContext } from '../services/chat-service';
 import { ServerStatusServiceContext } from '../services/status-service';
+import WebsocketService from '../services/websocket-service';
 import { makeEmptyClientConfig } from '../interfaces/client-config.model';
 import { makeEmptyServerStatus, ServerStatus } from '../interfaces/server-status.model';
 import { MessageType, SocketEvent } from '../interfaces/socket-events';
@@ -288,6 +289,44 @@ describe('ClientConfigStore', () => {
       expect(mockSockets).toHaveLength(1);
       expect(mockSockets[0].shutdown).not.toHaveBeenCalled();
     });
+  });
+
+  it('starts chat without a reload once an invalid socket host override is corrected', async () => {
+    jest.useFakeTimers();
+    try {
+      localStorage.setItem('accessToken', 'saved-token');
+      hydrationWindow.configHydration = JSON.stringify({
+        ...testConfig,
+        socketHostOverride: 'not a url',
+      });
+      hydrationWindow.statusHydration = JSON.stringify(onlineStatus);
+      (WebsocketService as unknown as jest.Mock).mockImplementationOnce(() => {
+        throw new TypeError('Invalid URL');
+      });
+      const services = makeServices();
+      services.configService.getConfig.mockResolvedValue({
+        ...testConfig,
+        socketHostOverride: 'https://chat.example.com',
+      });
+      const store = renderStore(services);
+      expect(mockSockets).toHaveLength(0);
+      expect(store.get(isChatAvailableSelector)).toBe(false);
+
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(60000);
+      });
+      expect(mockSockets).toHaveLength(1);
+      expect(store.get(websocketServiceAtom)).toBe(mockSockets[0]);
+      expect(store.get(isChatAvailableSelector)).toBe(true);
+
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(120000);
+      });
+      expect(services.configService.getConfig).toHaveBeenCalledTimes(1);
+      expect(mockSockets).toHaveLength(1);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it.each([true, false])('respects chatAllowOffline=%s after goodbye', async chatAllowOffline => {

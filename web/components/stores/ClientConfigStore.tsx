@@ -30,6 +30,7 @@ import { handleNameChangeEvent } from './eventhandlers/handleNameChangeEvent';
 import { DisplayableError } from '../../types/displayable-error';
 
 const SERVER_STATUS_POLL_DURATION = 5000;
+const FAILED_CHAT_CONFIG_REFRESH_DURATION = 60000;
 
 // Helper to safely parse hydration data injected into the page by the Owncast
 // server (see ServerRenderedHydration). Read from a mount effect, never during
@@ -167,6 +168,8 @@ export const ClientConfigStore: FC = () => {
   const [appState, appStateSend, appStateService] = useMachine(appStateModel);
   const [currentUser, setCurrentUser] = useAtom(currentUserAtom);
   const [chatUserDisabled, setChatUserDisabled] = useState(false);
+  // The chat socket could not be created, e.g. from an invalid host override.
+  const [chatStartFailed, setChatStartFailed] = useState(false);
   // True from a socket opening until the server accepts or rejects the user.
   const awaitingUserInfo = useRef(false);
   const setChatAuthenticated = useSetAtom(chatAuthenticatedAtom);
@@ -418,9 +421,10 @@ export const ClientConfigStore: FC = () => {
       ws.socketDisconnected = handleSocketDisconnect;
       ws.socketConnected = handleSocketConnected;
       setWebsocketService(ws);
+      setChatStartFailed(false);
     } catch (error) {
       console.error(`ChatService -> startChat() ERROR: \n${error}`);
-      setChatUserDisabled(true);
+      setChatStartFailed(true);
     }
   };
 
@@ -488,7 +492,17 @@ export const ClientConfigStore: FC = () => {
     // Close the socket when chat gets disabled, so that re-enabling it starts
     // from a new connection.
     return stopChat;
-  }, [hasLoadedConfig, accessToken, clientConfig.chatDisabled]);
+  }, [hasLoadedConfig, accessToken, clientConfig.chatDisabled, clientConfig.socketHostOverride]);
+
+  // Creating the socket only fails on bad config, so look for a corrected host
+  // override, which starts chat again through the effect above.
+  useEffect(() => {
+    if (!chatStartFailed) {
+      return;
+    }
+    const refresh = setInterval(updateClientConfig, FAILED_CHAT_CONFIG_REFRESH_DURATION);
+    return () => clearInterval(refresh);
+  }, [chatStartFailed]);
 
   useEffect(() => {
     if (accessToken) {
@@ -496,7 +510,7 @@ export const ClientConfigStore: FC = () => {
     }
   }, [accessToken]);
 
-  const chatDisabled = clientConfig.chatDisabled || chatUserDisabled;
+  const chatDisabled = clientConfig.chatDisabled || chatUserDisabled || chatStartFailed;
   const allowOffline = Boolean(clientConfig.chatAllowOffline);
   useEffect(() => {
     const applySnapshot = state => {
