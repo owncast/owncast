@@ -6,6 +6,8 @@ export interface ServerStatus {
   versionNumber?: string;
   streamTitle?: string;
   serverTime: Date;
+  chatDisabled?: boolean;
+  chatAllowOffline?: boolean;
 }
 
 export function makeEmptyServerStatus(): ServerStatus {

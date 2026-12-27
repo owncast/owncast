@@ -836,6 +836,8 @@ type SocialHandle struct {
 
 // Status Response for status
 type Status struct {
+	ChatAllowOffline   *bool   `json:"chatAllowOffline,omitempty"`
+	ChatDisabled       *bool   `json:"chatDisabled,omitempty"`
 	LastConnectTime    *string `json:"lastConnectTime,omitempty"`
 	LastDisconnectTime *string `json:"lastDisconnectTime,omitempty"`
 	Online             *bool   `json:"online,omitempty"`

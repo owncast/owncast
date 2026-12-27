@@ -352,10 +352,12 @@ test('only admins can enable offline chat and the value must be boolean', async 
 	await failAdminRequest(endpoint, null);
 	expect((await getAdminResponse('serverconfig')).body.chatAllowOffline).toBe(true);
 	expect((await request.get('/api/config')).body.chatAllowOffline).toBe(true);
+	expect((await request.get('/api/status')).body.chatAllowOffline).toBe(true);
 
 	await sendAdminRequest(endpoint, false);
 	expect((await getAdminResponse('serverconfig')).body.chatAllowOffline).toBe(false);
 	expect((await request.get('/api/config')).body.chatAllowOffline).toBe(false);
+	expect((await request.get('/api/status')).body.chatAllowOffline).toBe(false);
 });
 
 test('set chat require authentication enabled', async () => {

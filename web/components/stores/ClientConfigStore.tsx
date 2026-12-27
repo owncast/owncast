@@ -225,11 +225,25 @@ export const ClientConfigStore: FC = () => {
     }
   };
 
+  // The config is only fetched once, so changes an admin makes to these
+  // settings reach connected viewers through the status poll.
+  const applyChatSettings = ({ chatDisabled, chatAllowOffline }: ServerStatus) => {
+    if (chatDisabled === undefined || chatAllowOffline === undefined) {
+      return;
+    }
+    setClientConfig(current =>
+      current.chatDisabled === chatDisabled && current.chatAllowOffline === chatAllowOffline
+        ? current
+        : { ...current, chatDisabled, chatAllowOffline },
+    );
+  };
+
   const updateServerStatus = async () => {
     try {
       const status = await ServerStatusService.getStatus();
       handleStatusChange(status);
       setServerStatus(status);
+      applyChatSettings(status);
 
       const { serverTime } = status;
 
@@ -379,13 +393,19 @@ export const ClientConfigStore: FC = () => {
     }
   };
 
+  const stopChat = () => {
+    if (!ws) {
+      return;
+    }
+    ws.shutdown();
+    ws = null;
+    hasWebsocketDisconnected = false;
+    setWebsocketService(null);
+  };
+
   const startChat = async () => {
     try {
-      if (ws) {
-        ws?.shutdown();
-        setWebsocketService(null);
-        ws = null;
-      }
+      stopChat();
 
       const { socketHostOverride } = clientConfig;
 
@@ -464,7 +484,11 @@ export const ClientConfigStore: FC = () => {
     }
 
     startChat();
-  }, [hasLoadedConfig, accessToken]);
+
+    // Close the socket when chat gets disabled, so that re-enabling it starts
+    // from a new connection.
+    return stopChat;
+  }, [hasLoadedConfig, accessToken, clientConfig.chatDisabled]);
 
   useEffect(() => {
     if (accessToken) {

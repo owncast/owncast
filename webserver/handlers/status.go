@@ -31,6 +31,8 @@ func (h *Handlers) getStatusResponse() webStatusResponse {
 		LastDisconnectTime: status.LastDisconnectTime,
 		VersionNumber:      status.VersionNumber,
 		StreamTitle:        status.StreamTitle,
+		ChatDisabled:       h.configRepository.GetChatDisabled(),
+		ChatAllowOffline:   h.configRepository.GetChatAllowOffline(),
 	}
 	if !h.configRepository.GetHideViewerCount() {
 		response.ViewerCount = status.ViewerCount
@@ -47,4 +49,8 @@ type webStatusResponse struct {
 	StreamTitle   string `json:"streamTitle"`
 	ViewerCount   int    `json:"viewerCount,omitempty"`
 	Online        bool   `json:"online"`
+
+	// Included here because connected viewers poll the status, not the config.
+	ChatDisabled     bool `json:"chatDisabled"`
+	ChatAllowOffline bool `json:"chatAllowOffline"`
 }

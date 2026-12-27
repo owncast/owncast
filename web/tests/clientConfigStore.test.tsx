@@ -18,7 +18,7 @@ import { ClientConfigServiceContext } from '../services/client-config-service';
 import { ChatServiceContext } from '../services/chat-service';
 import { ServerStatusServiceContext } from '../services/status-service';
 import { makeEmptyClientConfig } from '../interfaces/client-config.model';
-import { makeEmptyServerStatus } from '../interfaces/server-status.model';
+import { makeEmptyServerStatus, ServerStatus } from '../interfaces/server-status.model';
 import { MessageType, SocketEvent } from '../interfaces/socket-events';
 
 type MockSocket = {
@@ -227,6 +227,66 @@ describe('ClientConfigStore', () => {
       } finally {
         jest.useRealTimers();
       }
+    });
+  });
+
+  describe('chat settings changed by an admin', () => {
+    const connectViewer = async (status: ServerStatus) => {
+      localStorage.setItem('accessToken', 'saved-token');
+      hydrationWindow.configHydration = JSON.stringify(testConfig);
+      hydrationWindow.statusHydration = JSON.stringify(status);
+      const services = makeServices();
+      const store = renderStore(services);
+      const poll = async (settings: Partial<ServerStatus>) => {
+        services.statusService.getStatus.mockResolvedValue({ ...status, ...settings });
+        await act(async () => {
+          await jest.advanceTimersByTimeAsync(5000);
+        });
+      };
+      await poll({ chatDisabled: false, chatAllowOffline: false });
+      return { poll, services, store };
+    };
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('closes chat when it is disabled and reconnects when it is re-enabled', async () => {
+      const { poll, services, store } = await connectViewer(onlineStatus);
+      expect(mockSockets).toHaveLength(1);
+      expect(store.get(isChatAvailableSelector)).toBe(true);
+
+      await poll({ chatDisabled: true, chatAllowOffline: false });
+      expect(store.get(clientConfigStateAtom).chatDisabled).toBe(true);
+      expect(store.get(isChatAvailableSelector)).toBe(false);
+      expect(mockSockets[0].shutdown).toHaveBeenCalledTimes(1);
+      expect(store.get(websocketServiceAtom)).toBeNull();
+
+      await poll({ chatDisabled: false, chatAllowOffline: false });
+      expect(mockSockets).toHaveLength(2);
+      expect(store.get(websocketServiceAtom)).toBe(mockSockets[1]);
+      expect(store.get(isChatAvailableSelector)).toBe(true);
+
+      await poll({ chatDisabled: false, chatAllowOffline: false });
+      expect(mockSockets).toHaveLength(2);
+      expect(services.configService.getConfig).not.toHaveBeenCalled();
+    });
+
+    it('follows the offline chat setting without reconnecting', async () => {
+      const { poll, store } = await connectViewer(makeEmptyServerStatus());
+      expect(store.get(isChatAvailableSelector)).toBe(false);
+
+      await poll({ chatDisabled: false, chatAllowOffline: true });
+      expect(store.get(isChatAvailableSelector)).toBe(true);
+
+      await poll({ chatDisabled: false, chatAllowOffline: false });
+      expect(store.get(isChatAvailableSelector)).toBe(false);
+      expect(mockSockets).toHaveLength(1);
+      expect(mockSockets[0].shutdown).not.toHaveBeenCalled();
     });
   });
 

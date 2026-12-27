@@ -4029,6 +4029,10 @@ components:
           type: boolean
         streamTitle:
           type: string
+        chatDisabled:
+          type: boolean
+        chatAllowOffline:
+          type: boolean
     Emojis:
       type: array
       items:
