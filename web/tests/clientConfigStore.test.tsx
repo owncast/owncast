@@ -146,6 +146,90 @@ describe('ClientConfigStore', () => {
     expect(store.get(appStateAtom).videoAvailable).toBe(false);
   });
 
+  describe('disabled chat user', () => {
+    const userInfo = {
+      type: MessageType.CONNECTED_USER_INFO,
+      id: 'info-1',
+      timestamp: new Date(),
+      user: { id: 'u1', displayName: 'rando', displayColor: 2, scopes: [] },
+    } as unknown as SocketEvent;
+    const disabled = { type: MessageType.ERROR_USER_DISABLED } as SocketEvent;
+
+    const startDisabled = async (status: typeof onlineStatus) => {
+      localStorage.setItem('accessToken', 'saved-token');
+      hydrationWindow.configHydration = JSON.stringify({ ...testConfig, chatAllowOffline: true });
+      hydrationWindow.statusHydration = JSON.stringify(status);
+      const services = makeServices();
+      services.statusService.getStatus.mockResolvedValue(status);
+      const store = renderStore(services);
+      await waitFor(() => expect(mockSockets).toHaveLength(1));
+      const socket = mockSockets[0];
+      act(() => {
+        socket.socketConnected();
+        socket.handleMessage(userInfo);
+      });
+      expect(store.get(appStateAtom).chatAvailable).toBe(true);
+      act(() => socket.handleMessage(disabled));
+      expect(store.get(appStateAtom)).toMatchObject({
+        chatAvailable: false,
+        videoAvailable: status.online,
+      });
+      return { services, socket, store };
+    };
+
+    it.each([onlineStatus, makeEmptyServerStatus()])(
+      'stays disabled on a profile update and recovers on a new connection (online=$online)',
+      async status => {
+        const { socket, store } = await startDisabled(status);
+
+        act(() => socket.handleMessage(userInfo));
+        expect(store.get(appStateAtom).chatAvailable).toBe(false);
+
+        act(() => {
+          socket.socketConnected();
+          socket.handleMessage(disabled);
+          socket.handleMessage(userInfo);
+        });
+        expect(store.get(appStateAtom).chatAvailable).toBe(false);
+
+        act(() => {
+          socket.socketConnected();
+          socket.handleMessage(userInfo);
+        });
+        expect(store.get(appStateAtom)).toMatchObject({
+          chatAvailable: true,
+          videoAvailable: status.online,
+        });
+      },
+    );
+
+    it('follows the stream going offline while disabled', async () => {
+      jest.useFakeTimers();
+      try {
+        const { services, socket, store } = await startDisabled(onlineStatus);
+        services.statusService.getStatus.mockResolvedValue(makeEmptyServerStatus());
+        await act(async () => {
+          await jest.advanceTimersByTimeAsync(5000);
+        });
+        expect(store.get(appStateAtom)).toMatchObject({
+          chatAvailable: false,
+          videoAvailable: false,
+        });
+
+        act(() => {
+          socket.socketConnected();
+          socket.handleMessage(userInfo);
+        });
+        expect(store.get(appStateAtom)).toMatchObject({
+          chatAvailable: true,
+          videoAvailable: false,
+        });
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+  });
+
   it.each([true, false])('respects chatAllowOffline=%s after goodbye', async chatAllowOffline => {
     jest.useFakeTimers();
     try {

@@ -1,4 +1,4 @@
-import { FC, useContext, useEffect, useState } from 'react';
+import { FC, useContext, useEffect, useRef, useState } from 'react';
 import { atom, useAtom, useSetAtom } from 'jotai';
 import { useMachine } from '@xstate/react';
 import { makeEmptyClientConfig, ClientConfig } from '../../interfaces/client-config.model';
@@ -167,6 +167,8 @@ export const ClientConfigStore: FC = () => {
   const [appState, appStateSend, appStateService] = useMachine(appStateModel);
   const [currentUser, setCurrentUser] = useAtom(currentUserAtom);
   const [chatUserDisabled, setChatUserDisabled] = useState(false);
+  // True from a socket opening until the server accepts or rejects the user.
+  const awaitingUserInfo = useRef(false);
   const setChatAuthenticated = useSetAtom(chatAuthenticatedAtom);
   const [clientConfig, setClientConfig] = useAtom(clientConfigStateAtom);
   const setServerStatus = useSetAtom(serverStatusState);
@@ -188,10 +190,6 @@ export const ClientConfigStore: FC = () => {
     });
   };
   const sendEvent = (events: string[]) => {
-    // The machine only handles disabled users in its online state.
-    if (events.includes(AppStateEvent.ChatUserDisabled)) {
-      setChatUserDisabled(true);
-    }
     // xstate v5 sends single event objects, so fan out the batch.
     events.forEach(event => appStateSend({ type: event }));
   };
@@ -300,6 +298,7 @@ export const ClientConfigStore: FC = () => {
 
   const handleSocketConnected = () => {
     hasWebsocketDisconnected = false;
+    awaitingUserInfo.current = true;
   };
 
   const handleMessage = (message: SocketEvent) => {
@@ -308,9 +307,13 @@ export const ClientConfigStore: FC = () => {
         resetAndReAuth();
         break;
       case MessageType.CONNECTED_USER_INFO:
-        // The server only sends this after accepting the connection, so a
-        // user rejected earlier (e.g. since re-enabled) can chat again.
-        setChatUserDisabled(false);
+        // The first one on a new socket means the server accepted the user, so
+        // someone re-enabled since can chat again. Later ones are only profile
+        // updates and may still arrive on a socket the server is closing.
+        if (awaitingUserInfo.current) {
+          awaitingUserInfo.current = false;
+          setChatUserDisabled(false);
+        }
         handleConnectedClientInfoMessage(
           message as ConnectedClientInfoEvent,
           setChatAuthenticated,
@@ -357,7 +360,8 @@ export const ClientConfigStore: FC = () => {
         break;
       case MessageType.ERROR_USER_DISABLED:
         console.log('User has been disabled');
-        sendEvent([AppStateEvent.ChatUserDisabled]);
+        awaitingUserInfo.current = false;
+        setChatUserDisabled(true);
         break;
       default:
         console.error('Unknown socket message type: ', message.type);
@@ -396,7 +400,7 @@ export const ClientConfigStore: FC = () => {
       setWebsocketService(ws);
     } catch (error) {
       console.error(`ChatService -> startChat() ERROR: \n${error}`);
-      sendEvent([AppStateEvent.ChatUserDisabled]);
+      setChatUserDisabled(true);
     }
   };
 
