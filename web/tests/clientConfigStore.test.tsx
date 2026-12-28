@@ -86,6 +86,21 @@ const renderStore = (services: Services) => {
   return store;
 };
 
+// Hold every response of a service call until the test resolves it.
+const deferred = <T,>(call: jest.Mock): ((value: T) => void)[] => {
+  const resolvers: ((value: T) => void)[] = [];
+  call.mockImplementation(
+    () =>
+      new Promise<T>(resolve => {
+        resolvers.push(resolve);
+      }),
+  );
+  return resolvers;
+};
+
+const deferStatuses = (services: Services) =>
+  deferred<ServerStatus>(services.statusService.getStatus);
+
 const chatEvent = (id: string, body: string): SocketEvent =>
   ({
     type: MessageType.CHAT,
@@ -321,6 +336,64 @@ describe('ClientConfigStore', () => {
         chatAllowOffline: true,
       });
       expect(mockSockets).toHaveLength(0);
+    });
+
+    it('takes the settings from a config requested after a slower status poll', async () => {
+      localStorage.setItem('accessToken', 'saved-token');
+      hydrationWindow.configHydration = JSON.stringify({
+        ...testConfig,
+        socketHostOverride: 'not a url',
+      });
+      hydrationWindow.statusHydration = JSON.stringify(onlineStatus);
+      // An invalid host makes the store request the config again after a minute.
+      (WebsocketService as unknown as jest.Mock).mockImplementationOnce(() => {
+        throw new TypeError('Invalid URL');
+      });
+      const services = makeServices();
+      const statuses = deferStatuses(services);
+      const configs = deferred<typeof testConfig>(services.configService.getConfig);
+      const store = renderStore(services);
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(60000);
+      });
+      expect(configs).toHaveLength(1);
+
+      await act(async () => {
+        statuses[0]({ ...onlineStatus, chatDisabled: false, chatAllowOffline: false });
+      });
+      await act(async () => {
+        configs[0]({ ...testConfig, chatDisabled: true, chatAllowOffline: true });
+      });
+      expect(store.get(clientConfigStateAtom)).toMatchObject({
+        chatDisabled: true,
+        chatAllowOffline: true,
+      });
+    });
+
+    it('ignores the settings of a status poll that a newer poll overtook', async () => {
+      localStorage.setItem('accessToken', 'saved-token');
+      hydrationWindow.configHydration = JSON.stringify(testConfig);
+      hydrationWindow.statusHydration = JSON.stringify(onlineStatus);
+      const services = makeServices();
+      const statuses = deferStatuses(services);
+      const store = renderStore(services);
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(10000);
+      });
+      expect(statuses).toHaveLength(2);
+
+      await act(async () => {
+        statuses[1]({ ...onlineStatus, chatDisabled: true, chatAllowOffline: true });
+      });
+      expect(store.get(clientConfigStateAtom).chatDisabled).toBe(true);
+
+      await act(async () => {
+        statuses[0]({ ...onlineStatus, chatDisabled: false, chatAllowOffline: false });
+      });
+      expect(store.get(clientConfigStateAtom)).toMatchObject({
+        chatDisabled: true,
+        chatAllowOffline: true,
+      });
     });
   });
 

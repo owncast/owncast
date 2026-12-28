@@ -172,8 +172,10 @@ export const ClientConfigStore: FC = () => {
   const [chatStartFailed, setChatStartFailed] = useState(false);
   // True from a socket opening until the server accepts or rejects the user.
   const awaitingUserInfo = useRef(false);
-  // How many status responses have set the chat fields of the client config.
-  const chatSettingsUpdates = useRef(0);
+  // Config and status responses both carry the chat settings and can arrive out
+  // of order, so number the requests and keep the settings of the newest one.
+  const lastSettingsRequest = useRef(0);
+  const appliedSettingsRequest = useRef(0);
   const setChatAuthenticated = useSetAtom(chatAuthenticatedAtom);
   const [clientConfig, setClientConfig] = useAtom(clientConfigStateAtom);
   const setServerStatus = useSetAtom(serverStatusState);
@@ -218,12 +220,25 @@ export const ClientConfigStore: FC = () => {
     }
   };
 
+  const startSettingsRequest = () => {
+    lastSettingsRequest.current += 1;
+    return lastSettingsRequest.current;
+  };
+
+  // Returns false when a request started later has already set the chat settings.
+  const claimChatSettings = (request: number) => {
+    if (request < appliedSettingsRequest.current) {
+      return false;
+    }
+    appliedSettingsRequest.current = request;
+    return true;
+  };
+
   const updateClientConfig = async () => {
-    const updatesBeforeRequest = chatSettingsUpdates.current;
+    const request = startSettingsRequest();
     try {
       const config = await ClientConfigService.getConfig();
-      // A status that arrived during this request has newer chat settings.
-      const keepChatSettings = chatSettingsUpdates.current !== updatesBeforeRequest;
+      const keepChatSettings = !claimChatSettings(request);
       setClientConfig(({ chatDisabled, chatAllowOffline }) =>
         keepChatSettings ? { ...config, chatDisabled, chatAllowOffline } : config,
       );
@@ -237,11 +252,13 @@ export const ClientConfigStore: FC = () => {
 
   // The config is only fetched once, so changes an admin makes to these
   // settings reach connected viewers through the status poll.
-  const applyChatSettings = ({ chatDisabled, chatAllowOffline }: ServerStatus) => {
+  const applyChatSettings = ({ chatDisabled, chatAllowOffline }: ServerStatus, request: number) => {
     if (chatDisabled === undefined || chatAllowOffline === undefined) {
       return;
     }
-    chatSettingsUpdates.current += 1;
+    if (!claimChatSettings(request)) {
+      return;
+    }
     setClientConfig(current =>
       current.chatDisabled === chatDisabled && current.chatAllowOffline === chatAllowOffline
         ? current
@@ -250,11 +267,12 @@ export const ClientConfigStore: FC = () => {
   };
 
   const updateServerStatus = async () => {
+    const request = startSettingsRequest();
     try {
       const status = await ServerStatusService.getStatus();
       handleStatusChange(status);
       setServerStatus(status);
-      applyChatSettings(status);
+      applyChatSettings(status, request);
 
       const { serverTime } = status;
 
