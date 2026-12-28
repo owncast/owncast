@@ -289,6 +289,39 @@ describe('ClientConfigStore', () => {
       expect(mockSockets).toHaveLength(1);
       expect(mockSockets[0].shutdown).not.toHaveBeenCalled();
     });
+
+    it('keeps newer settings from a status when an older config response arrives late', async () => {
+      localStorage.setItem('accessToken', 'saved-token');
+      hydrationWindow.statusHydration = JSON.stringify(onlineStatus);
+      const services = makeServices();
+      let resolveConfig: (config: typeof testConfig) => void;
+      services.configService.getConfig.mockReturnValue(
+        new Promise(resolve => {
+          resolveConfig = resolve;
+        }),
+      );
+      services.statusService.getStatus.mockResolvedValue({
+        ...onlineStatus,
+        chatDisabled: true,
+        chatAllowOffline: true,
+      });
+      const store = renderStore(services);
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(5000);
+      });
+      expect(store.get(clientConfigStateAtom).chatDisabled).toBe(true);
+
+      await act(async () => {
+        resolveConfig({ ...testConfig, chatDisabled: false, chatAllowOffline: false });
+      });
+      expect(store.get(isClientConfigLoadedAtom)).toBe(true);
+      expect(store.get(clientConfigStateAtom)).toMatchObject({
+        summary: 'from api',
+        chatDisabled: true,
+        chatAllowOffline: true,
+      });
+      expect(mockSockets).toHaveLength(0);
+    });
   });
 
   it('starts chat without a reload once an invalid socket host override is corrected', async () => {

@@ -172,6 +172,8 @@ export const ClientConfigStore: FC = () => {
   const [chatStartFailed, setChatStartFailed] = useState(false);
   // True from a socket opening until the server accepts or rejects the user.
   const awaitingUserInfo = useRef(false);
+  // How many status responses have set the chat fields of the client config.
+  const chatSettingsUpdates = useRef(0);
   const setChatAuthenticated = useSetAtom(chatAuthenticatedAtom);
   const [clientConfig, setClientConfig] = useAtom(clientConfigStateAtom);
   const setServerStatus = useSetAtom(serverStatusState);
@@ -217,9 +219,14 @@ export const ClientConfigStore: FC = () => {
   };
 
   const updateClientConfig = async () => {
+    const updatesBeforeRequest = chatSettingsUpdates.current;
     try {
       const config = await ClientConfigService.getConfig();
-      setClientConfig(config);
+      // A status that arrived during this request has newer chat settings.
+      const keepChatSettings = chatSettingsUpdates.current !== updatesBeforeRequest;
+      setClientConfig(({ chatDisabled, chatAllowOffline }) =>
+        keepChatSettings ? { ...config, chatDisabled, chatAllowOffline } : config,
+      );
       setGlobalFatalErrorMessage(null);
       setHasLoadedConfig(true);
     } catch (error) {
@@ -234,6 +241,7 @@ export const ClientConfigStore: FC = () => {
     if (chatDisabled === undefined || chatAllowOffline === undefined) {
       return;
     }
+    chatSettingsUpdates.current += 1;
     setClientConfig(current =>
       current.chatDisabled === chatDisabled && current.chatAllowOffline === chatAllowOffline
         ? current
