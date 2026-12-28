@@ -184,6 +184,8 @@ export const Localization = {
     },
 
     Chat: {
+      allowOffline: 'Admin.Chat.allowOffline',
+      allowOfflineDescription: 'Admin.Chat.allowOfflineDescription',
       moderationMessagesSent: 'Admin.Chat.moderationMessagesSent',
       moderationMessagesSent_one: 'Admin.Chat.moderationMessagesSent_one',
     },

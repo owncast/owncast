@@ -1012,6 +1012,30 @@ func (a *Admin) SetChatSlurFilterEnabled(w http.ResponseWriter, r *http.Request)
 	webutils.WriteSimpleResponse(w, true, "chat message slur filter changed")
 }
 
+// SetChatAllowOffline sets whether chat remains available while offline.
+func (a *Admin) SetChatAllowOffline(w http.ResponseWriter, r *http.Request) {
+	if !requirePOST(w, r) {
+		return
+	}
+
+	configValue, success := getValueFromRequest(w, r)
+	if !success {
+		return
+	}
+
+	enabled, ok := configValue.Value.(bool)
+	if !ok {
+		webutils.WriteSimpleResponse(w, false, "value must be a boolean")
+		return
+	}
+
+	if err := a.configRepository.SetChatAllowOffline(enabled); err != nil {
+		webutils.WriteSimpleResponse(w, false, err.Error())
+		return
+	}
+	webutils.WriteSimpleResponse(w, true, "offline chat setting changed")
+}
+
 // SetChatRequireAuthentication will enable or disable requiring authentication for chat.
 func (a *Admin) SetChatRequireAuthentication(w http.ResponseWriter, r *http.Request) {
 	if !requirePOST(w, r) {

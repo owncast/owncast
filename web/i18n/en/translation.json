@@ -44,6 +44,10 @@
 			"optionSoundOnlyLabel": "Only if sound is available",
 			"title": "Autoplay"
 		},
+		"Chat": {
+			"allowOffline": "Allow chat while offline",
+			"allowOfflineDescription": "Keep chat available to viewers before and after broadcasts."
+		},
 		"EditFavicon": {
 			"label": "Favicon",
 			"resetButton": "Reset",

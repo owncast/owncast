@@ -1,4 +1,4 @@
-import { FC, useContext, useEffect } from 'react';
+import { FC, useContext, useEffect, useRef, useState } from 'react';
 import { atom, useAtom, useSetAtom } from 'jotai';
 import { useMachine } from '@xstate/react';
 import { makeEmptyClientConfig, ClientConfig } from '../../interfaces/client-config.model';
@@ -30,6 +30,7 @@ import { handleNameChangeEvent } from './eventhandlers/handleNameChangeEvent';
 import { DisplayableError } from '../../types/displayable-error';
 
 const SERVER_STATUS_POLL_DURATION = 5000;
+const FAILED_CHAT_CONFIG_REFRESH_DURATION = 60000;
 
 // Helper to safely parse hydration data injected into the page by the Owncast
 // server (see ServerRenderedHydration). Read from a mount effect, never during
@@ -166,6 +167,15 @@ export const ClientConfigStore: FC = () => {
 
   const [appState, appStateSend, appStateService] = useMachine(appStateModel);
   const [currentUser, setCurrentUser] = useAtom(currentUserAtom);
+  const [chatUserDisabled, setChatUserDisabled] = useState(false);
+  // The chat socket could not be created, e.g. from an invalid host override.
+  const [chatStartFailed, setChatStartFailed] = useState(false);
+  // True from a socket opening until the server accepts or rejects the user.
+  const awaitingUserInfo = useRef(false);
+  // Config and status responses both carry the chat settings and can arrive out
+  // of order, so number the requests and keep the settings of the newest one.
+  const lastSettingsRequest = useRef(0);
+  const appliedSettingsRequest = useRef(0);
   const setChatAuthenticated = useSetAtom(chatAuthenticatedAtom);
   const [clientConfig, setClientConfig] = useAtom(clientConfigStateAtom);
   const setServerStatus = useSetAtom(serverStatusState);
@@ -210,10 +220,28 @@ export const ClientConfigStore: FC = () => {
     }
   };
 
+  const startSettingsRequest = () => {
+    lastSettingsRequest.current += 1;
+    return lastSettingsRequest.current;
+  };
+
+  // Returns false when a request started later has already set the chat settings.
+  const claimChatSettings = (request: number) => {
+    if (request < appliedSettingsRequest.current) {
+      return false;
+    }
+    appliedSettingsRequest.current = request;
+    return true;
+  };
+
   const updateClientConfig = async () => {
+    const request = startSettingsRequest();
     try {
       const config = await ClientConfigService.getConfig();
-      setClientConfig(config);
+      const keepChatSettings = !claimChatSettings(request);
+      setClientConfig(({ chatDisabled, chatAllowOffline }) =>
+        keepChatSettings ? { ...config, chatDisabled, chatAllowOffline } : config,
+      );
       setGlobalFatalErrorMessage(null);
       setHasLoadedConfig(true);
     } catch (error) {
@@ -222,11 +250,29 @@ export const ClientConfigStore: FC = () => {
     }
   };
 
+  // The config is only fetched once, so changes an admin makes to these
+  // settings reach connected viewers through the status poll.
+  const applyChatSettings = ({ chatDisabled, chatAllowOffline }: ServerStatus, request: number) => {
+    if (chatDisabled === undefined || chatAllowOffline === undefined) {
+      return;
+    }
+    if (!claimChatSettings(request)) {
+      return;
+    }
+    setClientConfig(current =>
+      current.chatDisabled === chatDisabled && current.chatAllowOffline === chatAllowOffline
+        ? current
+        : { ...current, chatDisabled, chatAllowOffline },
+    );
+  };
+
   const updateServerStatus = async () => {
+    const request = startSettingsRequest();
     try {
       const status = await ServerStatusService.getStatus();
       handleStatusChange(status);
       setServerStatus(status);
+      applyChatSettings(status, request);
 
       const { serverTime } = status;
 
@@ -295,6 +341,7 @@ export const ClientConfigStore: FC = () => {
 
   const handleSocketConnected = () => {
     hasWebsocketDisconnected = false;
+    awaitingUserInfo.current = true;
   };
 
   const handleMessage = (message: SocketEvent) => {
@@ -303,6 +350,13 @@ export const ClientConfigStore: FC = () => {
         resetAndReAuth();
         break;
       case MessageType.CONNECTED_USER_INFO:
+        // The first one on a new socket means the server accepted the user, so
+        // someone re-enabled since can chat again. Later ones are only profile
+        // updates and may still arrive on a socket the server is closing.
+        if (awaitingUserInfo.current) {
+          awaitingUserInfo.current = false;
+          setChatUserDisabled(false);
+        }
         handleConnectedClientInfoMessage(
           message as ConnectedClientInfoEvent,
           setChatAuthenticated,
@@ -349,7 +403,8 @@ export const ClientConfigStore: FC = () => {
         break;
       case MessageType.ERROR_USER_DISABLED:
         console.log('User has been disabled');
-        sendEvent([AppStateEvent.ChatUserDisabled]);
+        awaitingUserInfo.current = false;
+        setChatUserDisabled(true);
         break;
       default:
         console.error('Unknown socket message type: ', message.type);
@@ -367,13 +422,19 @@ export const ClientConfigStore: FC = () => {
     }
   };
 
+  const stopChat = () => {
+    if (!ws) {
+      return;
+    }
+    ws.shutdown();
+    ws = null;
+    hasWebsocketDisconnected = false;
+    setWebsocketService(null);
+  };
+
   const startChat = async () => {
     try {
-      if (ws) {
-        ws?.shutdown();
-        setWebsocketService(null);
-        ws = null;
-      }
+      stopChat();
 
       const { socketHostOverride } = clientConfig;
 
@@ -386,9 +447,10 @@ export const ClientConfigStore: FC = () => {
       ws.socketDisconnected = handleSocketDisconnect;
       ws.socketConnected = handleSocketConnected;
       setWebsocketService(ws);
+      setChatStartFailed(false);
     } catch (error) {
       console.error(`ChatService -> startChat() ERROR: \n${error}`);
-      sendEvent([AppStateEvent.ChatUserDisabled]);
+      setChatStartFailed(true);
     }
   };
 
@@ -452,7 +514,21 @@ export const ClientConfigStore: FC = () => {
     }
 
     startChat();
-  }, [hasLoadedConfig, accessToken]);
+
+    // Close the socket when chat gets disabled, so that re-enabling it starts
+    // from a new connection.
+    return stopChat;
+  }, [hasLoadedConfig, accessToken, clientConfig.chatDisabled, clientConfig.socketHostOverride]);
+
+  // Creating the socket only fails on bad config, so look for a corrected host
+  // override, which starts chat again through the effect above.
+  useEffect(() => {
+    if (!chatStartFailed) {
+      return;
+    }
+    const refresh = setInterval(updateClientConfig, FAILED_CHAT_CONFIG_REFRESH_DURATION);
+    return () => clearInterval(refresh);
+  }, [chatStartFailed]);
 
   useEffect(() => {
     if (accessToken) {
@@ -460,9 +536,17 @@ export const ClientConfigStore: FC = () => {
     }
   }, [accessToken]);
 
+  const chatDisabled = clientConfig.chatDisabled || chatUserDisabled || chatStartFailed;
+  const allowOffline = Boolean(clientConfig.chatAllowOffline);
   useEffect(() => {
     const applySnapshot = state => {
-      setAppState(metaForSnapshot(state));
+      const meta = metaForSnapshot(state);
+      if (chatDisabled) {
+        meta.chatAvailable = false;
+      } else if (state.matches({ ready: 'offline' })) {
+        meta.chatAvailable = allowOffline;
+      }
+      setAppState(meta);
     };
     const subscription = appStateService.subscribe(applySnapshot);
     // Sync the current snapshot too: the hydration effect above runs first
@@ -472,7 +556,7 @@ export const ClientConfigStore: FC = () => {
     // subscribe only fires on real transitions.
     applySnapshot(appStateService.getSnapshot());
     return () => subscription.unsubscribe();
-  }, []);
+  }, [appStateService, allowOffline, chatDisabled, setAppState]);
 
   return null;
 };

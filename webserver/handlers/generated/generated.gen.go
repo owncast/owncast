@@ -111,6 +111,12 @@ type ServerInterface interface {
 	// (POST /admin/config/autoplay)
 	SetAutoplay(w http.ResponseWriter, r *http.Request)
 
+	// (OPTIONS /admin/config/chat/allowoffline)
+	SetChatAllowOfflineOptions(w http.ResponseWriter, r *http.Request)
+	// SetChatAllowOffline Set whether chat is available offline
+	// (POST /admin/config/chat/allowoffline)
+	SetChatAllowOffline(w http.ResponseWriter, r *http.Request)
+
 	// (OPTIONS /admin/config/chat/disable)
 	SetChatDisabledOptions(w http.ResponseWriter, r *http.Request)
 	// SetChatDisabled Disable chat
@@ -922,6 +928,17 @@ func (_ Unimplemented) SetAutoplayOptions(w http.ResponseWriter, r *http.Request
 // SetAutoplay Update autoplay behavior
 // (POST /admin/config/autoplay)
 func (_ Unimplemented) SetAutoplay(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// (OPTIONS /admin/config/chat/allowoffline)
+func (_ Unimplemented) SetChatAllowOfflineOptions(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// SetChatAllowOffline Set whether chat is available offline
+// (POST /admin/config/chat/allowoffline)
+func (_ Unimplemented) SetChatAllowOffline(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -2513,6 +2530,32 @@ func (siw *ServerInterfaceWrapper) SetAutoplayOptions(w http.ResponseWriter, r *
 func (siw *ServerInterfaceWrapper) SetAutoplay(w http.ResponseWriter, r *http.Request) {
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SetAutoplay(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SetChatAllowOfflineOptions operation middleware
+func (siw *ServerInterfaceWrapper) SetChatAllowOfflineOptions(w http.ResponseWriter, r *http.Request) {
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SetChatAllowOfflineOptions(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SetChatAllowOffline operation middleware
+func (siw *ServerInterfaceWrapper) SetChatAllowOffline(w http.ResponseWriter, r *http.Request) {
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SetChatAllowOffline(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -6213,6 +6256,12 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/admin/config/chat/requireauthentication", wrapper.SetChatRequireAuthentication)
+	})
+	r.Group(func(r chi.Router) {
+		r.Options(options.BaseURL+"/admin/config/chat/allowoffline", wrapper.SetChatAllowOfflineOptions)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/config/chat/allowoffline", wrapper.SetChatAllowOffline)
 	})
 	r.Group(func(r chi.Router) {
 		r.Options(options.BaseURL+"/admin/config/video/codec", wrapper.SetVideoCodecOptions)

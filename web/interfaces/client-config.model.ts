@@ -12,6 +12,7 @@ export interface ClientConfig {
   extraPageContent: string;
   socialHandles: SocialHandle[];
   chatDisabled: boolean;
+  chatAllowOffline?: boolean;
   chatRequireAuthentication: boolean;
   externalActions: any[];
   // customStyles is the admin's custom CSS. Theme.tsx renders it last
@@ -86,6 +87,7 @@ export function makeEmptyClientConfig(): ClientConfig {
     extraPageContent: '',
     socialHandles: [],
     chatDisabled: false,
+    chatAllowOffline: false,
     chatRequireAuthentication: false,
     externalActions: [],
     customStyles: '',

@@ -1,4 +1,5 @@
 import { Col, Row, Typography } from 'antd';
+import { useTranslation } from 'next-export-i18n';
 import { ReactElement, useContext, useEffect, useState } from 'react';
 import { TEXTFIELD_TYPE_TEXTAREA } from '../../components/admin/TextField';
 import { TextFieldWithSubmit } from '../../components/admin/TextFieldWithSubmit';
@@ -11,6 +12,7 @@ import {
   STATUS_SUCCESS,
 } from '../../utils/input-statuses';
 
+import { Localization } from '../../types/localization';
 import { UpdateArgs } from '../../types/config-section';
 import {
   API_CHAT_FORBIDDEN_USERNAMES,
@@ -19,6 +21,7 @@ import {
   FIELD_PROPS_ENABLE_CHAT_SLUR_FILTER,
   CHAT_ESTABLISHED_USER_MODE,
   FIELD_PROPS_DISABLE_CHAT,
+  FIELD_PROPS_CHAT_ALLOW_OFFLINE,
   FIELD_PROPS_CHAT_REQUIRE_AUTHENTICATION,
   postConfigUpdateToAPI,
   RESET_TIMEOUT,
@@ -32,6 +35,7 @@ import { ServerStatusContext } from '../../utils/server-status-context';
 import { AdminLayout } from '../../components/layouts/AdminLayout';
 
 export default function ConfigChat() {
+  const { t } = useTranslation();
   const { Title } = Typography;
   const [formDataValues, setFormDataValues] = useState(null);
   const [forbiddenUsernameSaveState, setForbiddenUsernameSaveState] = useState<StatusState>(null);
@@ -48,6 +52,7 @@ export default function ConfigChat() {
     chatEstablishedUserMode,
     chatSpamProtectionEnabled,
     chatSlurFilterEnabled,
+    chatAllowOffline,
     chatRequireAuthentication,
   } = serverConfig;
   const { welcomeMessage } = instanceDetails;
@@ -77,6 +82,10 @@ export default function ConfigChat() {
 
   function handleChatSlurFilterChange(enabled: boolean) {
     handleFieldChange({ fieldName: 'chatSlurFilterEnabled', value: enabled });
+  }
+
+  function handleChatAllowOfflineChange(enabled: boolean) {
+    handleFieldChange({ fieldName: 'chatAllowOffline', value: enabled });
   }
 
   function handleChatRequireAuthenticationChange(enabled: boolean) {
@@ -175,6 +184,7 @@ export default function ConfigChat() {
       chatEstablishedUserMode,
       chatSpamProtectionEnabled,
       chatSlurFilterEnabled,
+      chatAllowOffline,
       chatRequireAuthentication,
     });
   }, [serverConfig]);
@@ -256,6 +266,14 @@ export default function ConfigChat() {
               {...FIELD_PROPS_ENABLE_CHAT_SLUR_FILTER}
               checked={formDataValues.chatSlurFilterEnabled}
               onChange={handleChatSlurFilterChange}
+            />
+            <ToggleSwitch
+              fieldName="chatAllowOffline"
+              {...FIELD_PROPS_CHAT_ALLOW_OFFLINE}
+              label={t(Localization.Admin.Chat.allowOffline)}
+              tip={t(Localization.Admin.Chat.allowOfflineDescription)}
+              checked={formDataValues.chatAllowOffline}
+              onChange={handleChatAllowOfflineChange}
             />
             <ToggleSwitch
               fieldName="chatRequireAuthentication"

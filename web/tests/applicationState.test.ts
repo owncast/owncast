@@ -43,7 +43,6 @@ const GOODBYE_META = {
   videoAvailable: false,
   appLoading: false,
 };
-const CHAT_USER_DISABLED_META = { ...ONLINE_META, chatAvailable: false };
 
 const GOODBYE_TIMEOUT_MS = 300000;
 
@@ -112,17 +111,6 @@ describe('application state machine', () => {
     snapshot = actor.getSnapshot();
     expect(snapshot.matches({ ready: 'online' })).toBe(true);
     expect(mergedMeta(snapshot)).toEqual(ONLINE_META);
-  });
-
-  test('CHAT_USER_DISABLED while online keeps the online meta except chatAvailable', () => {
-    const actor = startActor();
-    actor.send({ type: AppStateEvent.Loaded });
-    actor.send({ type: AppStateEvent.Online });
-    actor.send({ type: AppStateEvent.ChatUserDisabled });
-    const snapshot = actor.getSnapshot();
-
-    expect(snapshot.matches({ ready: 'chatUserDisabled' })).toBe(true);
-    expect(mergedMeta(snapshot)).toEqual(CHAT_USER_DISABLED_META);
   });
 
   test('FAIL while loading reaches serverFailure and the machine is done', () => {
