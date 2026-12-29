@@ -234,12 +234,14 @@ func (c *Client) close() {
 }
 
 func filterBody(message []byte) string {
-	var inbound struct {
-		Type string `json:"type"`
-		Body string `json:"body"`
-	}
-	if err := json.Unmarshal(message, &inbound); err == nil && inbound.Type == "CHAT" && inbound.Body != "" {
-		return inbound.Body
+	var inbound map[string]any
+	if err := json.Unmarshal(message, &inbound); err == nil {
+		t, _ := inbound["type"].(string)
+		if t == "CHAT" {
+			if body, ok := inbound["body"].(string); ok && body != "" {
+				return body
+			}
+		}
 	}
 	return string(message)
 }

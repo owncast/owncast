@@ -319,3 +319,12 @@ func TestFilterBodyIgnoresNonChatBody(t *testing.T) {
 		t.Fatalf("filterBody() = %q, want raw %q for non-chat event", got, string(raw))
 	}
 }
+
+func TestFilterBodyUsesExactTypeKey(t *testing.T) {
+	raw := []byte(`{"type":"CHAT","Type":"PING","body":"\u0062\u0075\u0074\u0020\u0069\u0074\u0073"}`)
+	got := filterBody(raw)
+	want := "but its"
+	if got != want {
+		t.Fatalf("filterBody() = %q, want %q", got, want)
+	}
+}
