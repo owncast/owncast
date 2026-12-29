@@ -311,3 +311,11 @@ func TestFilterBodyFallsBackToRaw(t *testing.T) {
 		t.Fatalf("filterBody() = %q, want raw %q", got, string(raw))
 	}
 }
+
+func TestFilterBodyIgnoresNonChatBody(t *testing.T) {
+	raw := []byte(`{"type":"NAME_CHANGE","newName":"badword","body":"hello"}`)
+	got := filterBody(raw)
+	if got != string(raw) {
+		t.Fatalf("filterBody() = %q, want raw %q for non-chat event", got, string(raw))
+	}
+}
