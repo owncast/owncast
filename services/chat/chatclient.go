@@ -141,7 +141,7 @@ func (c *Client) readPump() {
 
 		// Check if this message passes the optional language filter
 
-		if c.server.configRepository.GetChatSlurFilterEnabled() && !c.messageFilter.Allow(string(message)) {
+		if c.server.configRepository.GetChatSlurFilterEnabled() && !c.messageFilter.Allow(filterBody(message)) {
 			c.sendAction("Sorry, that message contained language that is not allowed in this chat.")
 			continue
 		}
@@ -231,6 +231,19 @@ func (c *Client) close() {
 	if c.server != nil && c.server.unregister != nil {
 		c.server.unregister <- c.Id
 	}
+}
+
+func filterBody(message []byte) string {
+	var inbound map[string]any
+	if err := json.Unmarshal(message, &inbound); err == nil {
+		t, _ := inbound["type"].(string)
+		if t == "CHAT" {
+			if body, ok := inbound["body"].(string); ok && body != "" {
+				return body
+			}
+		}
+	}
+	return string(message)
 }
 
 func (c *Client) isInTimeout() bool {
