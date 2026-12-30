@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-css-tags */
-import { useState, useEffect, useContext, ReactElement } from 'react';
+import { useContext, ReactElement } from 'react';
 import { Skeleton, Card, Statistic, Row, Col } from 'antd';
 import { formatDistanceToNow, formatRelative } from 'date-fns';
 import dynamic from 'next/dynamic';
@@ -9,7 +9,7 @@ import { LogTable } from '../../components/admin/LogTable';
 import { Offline } from '../../components/admin/Offline';
 import { StreamHealthOverview } from '../../components/admin/StreamHealthOverview';
 
-import { LOGS_WARN, fetchData, FETCH_INTERVAL } from '../../utils/apis';
+import { LOGS_WARN, FETCH_INTERVAL } from '../../utils/apis';
 import { formatIPAddress, isEmptyObject } from '../../utils/format';
 import { NewsFeed } from '../../components/admin/NewsFeed';
 
@@ -48,30 +48,6 @@ export default function Home() {
 
   const encoder = streamDetails?.encoder || 'Unknown encoder';
 
-  const [logsData, setLogs] = useState([]);
-  const getLogs = async () => {
-    try {
-      const result = await fetchData(LOGS_WARN);
-      setLogs(result);
-    } catch (error) {
-      console.log('==== error', error);
-    }
-  };
-  const getMoreStats = () => {
-    getLogs();
-  };
-
-  useEffect(() => {
-    getMoreStats();
-
-    let intervalId = null;
-    intervalId = setInterval(getMoreStats, FETCH_INTERVAL);
-
-    return () => {
-      clearInterval(intervalId);
-    };
-  }, []);
-
   if (isEmptyObject(configData) || isEmptyObject(serverStatusData)) {
     return (
       <>
@@ -83,7 +59,7 @@ export default function Home() {
   }
 
   if (!broadcaster) {
-    return <Offline logs={logsData} config={configData} />;
+    return <Offline config={configData} />;
   }
 
   // map out settings
@@ -190,7 +166,7 @@ export default function Home() {
         </Row>
       </div>
       <br />
-      <LogTable logs={logsData} initialPageSize={5} />
+      <LogTable endpoint={LOGS_WARN} initialPageSize={5} refreshInterval={FETCH_INTERVAL} />
     </div>
   );
 }

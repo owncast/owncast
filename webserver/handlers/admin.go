@@ -160,20 +160,20 @@ func (s *ServerInterfaceImpl) DeleteUserOptions(w http.ResponseWriter, r *http.R
 	s.h.middleware.RequireAdminAuth(s.h.admin.DeleteUser)(w, r)
 }
 
-func (s *ServerInterfaceImpl) GetLogs(w http.ResponseWriter, r *http.Request) {
-	s.h.middleware.RequireAdminAuth(admin.GetLogs)(w, r)
+func (s *ServerInterfaceImpl) GetLogs(w http.ResponseWriter, r *http.Request, params generated.GetLogsParams) {
+	s.h.middleware.RequireAdminAuth(middleware.HandlePagination(admin.GetLogs))(w, r)
 }
 
 func (s *ServerInterfaceImpl) GetLogsOptions(w http.ResponseWriter, r *http.Request) {
-	s.h.middleware.RequireAdminAuth(admin.GetLogs)(w, r)
+	s.h.middleware.RequireAdminAuth(middleware.HandlePagination(admin.GetLogs))(w, r)
 }
 
-func (s *ServerInterfaceImpl) GetWarnings(w http.ResponseWriter, r *http.Request) {
-	s.h.middleware.RequireAdminAuth(admin.GetWarnings)(w, r)
+func (s *ServerInterfaceImpl) GetWarnings(w http.ResponseWriter, r *http.Request, params generated.GetWarningsParams) {
+	s.h.middleware.RequireAdminAuth(middleware.HandlePagination(admin.GetWarnings))(w, r)
 }
 
 func (s *ServerInterfaceImpl) GetWarningsOptions(w http.ResponseWriter, r *http.Request) {
-	s.h.middleware.RequireAdminAuth(admin.GetWarnings)(w, r)
+	s.h.middleware.RequireAdminAuth(middleware.HandlePagination(admin.GetWarnings))(w, r)
 }
 
 func (s *ServerInterfaceImpl) GetFollowersAdmin(w http.ResponseWriter, r *http.Request, params generated.GetFollowersAdminParams) {

@@ -278,6 +278,7 @@ export const Localization = {
       info: 'Admin.LogTable.info',
       warning: 'Admin.LogTable.warning',
       error: 'Admin.LogTable.error',
+      loadError: 'Admin.LogTable.loadError',
       timestamp: 'Admin.LogTable.timestamp',
       message: 'Admin.LogTable.message',
       logs: 'Admin.LogTable.logs',

@@ -182,6 +182,7 @@
 			"error": "Error",
 			"info": "Info",
 			"level": "Level",
+			"loadError": "Could not load logs. Retrying automatically.",
 			"logs": "Logs",
 			"message": "Message",
 			"timestamp": "Timestamp",

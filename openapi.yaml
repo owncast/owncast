@@ -960,14 +960,22 @@ paths:
           $ref: '#/components/responses/204'
   /admin/logs:
     get:
-      summary: Get all logs
+      summary: Get a page of logs
       operationId: GetLogs
       tags: ['Internal', 'Admin']
       security:
         - BasicAuth: []
+      description: |
+        Returns the latest 500 matching entries in reverse insertion order.
+        Skip offset entries (default 0, minimum 0) and return up to limit
+        entries (default 50, range 1–500). An offset at or beyond the total
+        returns an empty results array.
+      parameters:
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: List of logs
+          description: Paginated list of logs
           headers:
             'Access-Control-Allow-Origin':
               $ref: '#/components/headers/Access-Control-Allow-Origin'
@@ -978,11 +986,16 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/AdminLog'
+                $ref: '#/components/schemas/PaginatedLogs'
         '400':
-          $ref: '#/components/responses/400'
+          description: Invalid pagination parameter format or range
+          content:
+            text/plain:
+              schema:
+                type: string
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseAPIResponse'
         '401':
           $ref: '#/components/responses/401BasicAuth'
         default:
@@ -996,14 +1009,22 @@ paths:
           $ref: '#/components/responses/204'
   /admin/logs/warnings:
     get:
-      summary: Get warning/error logs
+      summary: Get a page of warnings and errors
       operationId: GetWarnings
       tags: ['Internal', 'Admin']
       security:
         - BasicAuth: []
+      description: |
+        Returns the latest 500 matching entries in reverse insertion order.
+        Skip offset entries (default 0, minimum 0) and return up to limit
+        entries (default 50, range 1–500). An offset at or beyond the total
+        returns an empty results array.
+      parameters:
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: List of warnings and errors
+          description: Paginated list of warnings and errors
           headers:
             'Access-Control-Allow-Origin':
               $ref: '#/components/headers/Access-Control-Allow-Origin'
@@ -1014,11 +1035,16 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/AdminLog'
+                $ref: '#/components/schemas/PaginatedLogs'
         '400':
-          $ref: '#/components/responses/400'
+          description: Invalid pagination parameter format or range
+          content:
+            text/plain:
+              schema:
+                type: string
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseAPIResponse'
         '401':
           $ref: '#/components/responses/401BasicAuth'
         default:
@@ -5061,6 +5087,20 @@ components:
             $ref: '#/components/schemas/StreamOutputVariant'
         latencyLevel:
           type: integer
+    PaginatedLogs:
+      type: object
+      required: [total, results]
+      properties:
+        total:
+          type: integer
+          description: Number of matching entries in the retained window before pagination
+          minimum: 0
+          maximum: 500
+        results:
+          type: array
+          maxItems: 500
+          items:
+            $ref: '#/components/schemas/AdminLog'
     AdminLog:
       type: object
       properties:

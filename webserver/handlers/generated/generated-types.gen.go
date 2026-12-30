@@ -713,6 +713,14 @@ type PaginatedFollowers struct {
 	Total   *int       `json:"total,omitempty"`
 }
 
+// PaginatedLogs defines model for PaginatedLogs.
+type PaginatedLogs struct {
+	Results []AdminLog `json:"results"`
+
+	// Total Number of matching entries in the retained window before pagination
+	Total int `json:"total"`
+}
+
 // PaginatedUsers defines model for PaginatedUsers.
 type PaginatedUsers struct {
 	Results *Users `json:"results,omitempty"`
@@ -1169,6 +1177,18 @@ type ApproveFollowerJSONBody struct {
 type RemoveFollowerJSONBody struct {
 	// ActorIRI IRI of the follower to remove
 	ActorIRI string `json:"actorIRI"`
+}
+
+// GetLogsParams defines parameters for GetLogs.
+type GetLogsParams struct {
+	Offset *Offset `form:"offset,omitempty" json:"offset,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// GetWarningsParams defines parameters for GetWarnings.
+type GetWarningsParams struct {
+	Offset *Offset `form:"offset,omitempty" json:"offset,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
 // GetUsersParams defines parameters for GetUsers.

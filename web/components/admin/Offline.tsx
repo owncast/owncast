@@ -3,6 +3,7 @@ import { Card, Col, Row, Typography } from 'antd';
 import Link from 'next/link';
 import { FC, useContext } from 'react';
 import dynamic from 'next/dynamic';
+import { FETCH_INTERVAL, LOGS_WARN } from '../../utils/apis';
 import { LogTable } from './LogTable';
 import { OwncastLogo } from '../common/OwncastLogo/OwncastLogo';
 import { NewsFeed } from './NewsFeed';
@@ -37,11 +38,10 @@ function generateStreamURL(serverURL, rtmpServerPort) {
 }
 
 export type OfflineProps = {
-  logs: any[];
   config: ConfigDetails;
 };
 
-export const Offline: FC<OfflineProps> = ({ logs = [], config }) => {
+export const Offline: FC<OfflineProps> = ({ config }) => {
   const serverStatusData = useContext(ServerStatusContext);
 
   const { t } = useTranslation();
@@ -174,7 +174,7 @@ export const Offline: FC<OfflineProps> = ({ logs = [], config }) => {
           <NewsFeed />
         </Col>
       </Row>
-      <LogTable logs={logs} initialPageSize={5} />
+      <LogTable endpoint={LOGS_WARN} initialPageSize={5} refreshInterval={FETCH_INTERVAL} />
     </>
   );
 };

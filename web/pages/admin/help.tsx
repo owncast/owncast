@@ -8,6 +8,7 @@ import type { VideoVariant } from '../../types/config-section';
 import { Localization } from '../../types/localization';
 import { ServerStatusContext } from '../../utils/server-status-context';
 import { LOGS_WARN, fetchData, upgradeVersionAvailable } from '../../utils/apis';
+import type { LogEntry, LogPage } from '../../components/admin/LogTable';
 import { AdminLayout } from '../../components/layouts/AdminLayout';
 
 const { Title, Text, Paragraph } = Typography;
@@ -43,12 +44,6 @@ const SettingOutlined = dynamic(() => import('@ant-design/icons/SettingOutlined'
 const DOCS_ROOT = 'https://owncast.online';
 
 const docsUrl = (path: string): string => `${DOCS_ROOT}${path}?source=admin`;
-
-type LogEntry = {
-  time: string;
-  level: string;
-  message: string;
-};
 
 type HelpTask = {
   title: string;
@@ -97,12 +92,8 @@ export default function Help() {
       .then(config => setReleaseString(config?.version || ''))
       .catch(() => {});
 
-    fetchData(LOGS_WARN)
-      .then(logs => {
-        if (Array.isArray(logs)) {
-          setRecentErrors(logs.slice(0, 20));
-        }
-      })
+    fetchData<LogPage>(`${LOGS_WARN}?offset=0&limit=20`)
+      .then(({ results }) => setRecentErrors(results))
       .catch(() => {});
   }, []);
 

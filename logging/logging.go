@@ -17,7 +17,8 @@ import (
 	"github.com/owncast/owncast/utils"
 )
 
-const maxLogEntries = 500
+// MaxLogEntries is the size of each log window exposed by the admin API.
+const MaxLogEntries = 500
 
 // OCLogger represents the owncast internal logging.
 type OCLogger struct {
@@ -110,13 +111,13 @@ func (l *OCLogger) Fire(e *log.Entry) error {
 	defer l.mu.Unlock()
 
 	// Append to log entries
-	if len(l.Entries) > maxLogEntries {
+	if len(l.Entries) > MaxLogEntries {
 		l.Entries = l.Entries[1:]
 	}
 	l.Entries = append(l.Entries, *e)
 
 	if e.Level <= log.WarnLevel {
-		if len(l.Warnings) > maxLogEntries {
+		if len(l.Warnings) > MaxLogEntries {
 			l.Warnings = l.Warnings[1:]
 		}
 		l.Warnings = append(l.Warnings, *e)
@@ -136,7 +137,7 @@ func (l *OCLogger) AllEntries() []*log.Entry {
 	defer l.mu.RUnlock()
 
 	// Make a copy so the returned value won't race with future log requests
-	logCount := int(math.Min(float64(len(l.Entries)), maxLogEntries))
+	logCount := int(math.Min(float64(len(l.Entries)), MaxLogEntries))
 	entries := make([]*log.Entry, logCount)
 	for i := 0; i < len(entries); i++ {
 		// Make a copy, for safety
@@ -152,7 +153,7 @@ func (l *OCLogger) WarningEntries() []*log.Entry {
 	defer l.mu.RUnlock()
 
 	// Make a copy so the returned value won't race with future log requests
-	logCount := int(math.Min(float64(len(l.Warnings)), maxLogEntries))
+	logCount := int(math.Min(float64(len(l.Warnings)), MaxLogEntries))
 	entries := make([]*log.Entry, logCount)
 	for i := 0; i < len(entries); i++ {
 		// Make a copy, for safety
@@ -160,4 +161,36 @@ func (l *OCLogger) WarningEntries() []*log.Entry {
 	}
 
 	return entries
+}
+
+// EntriesPage returns the requested page of logs, newest first, and the window size.
+func (l *OCLogger) EntriesPage(offset, limit int) ([]log.Entry, int) {
+	l.mu.RLock()
+	defer l.mu.RUnlock()
+
+	return entriesPage(l.Entries, offset, limit)
+}
+
+// WarningsPage pages the independent window of warnings and more severe entries.
+func (l *OCLogger) WarningsPage(offset, limit int) ([]log.Entry, int) {
+	l.mu.RLock()
+	defer l.mu.RUnlock()
+
+	return entriesPage(l.Warnings, offset, limit)
+}
+
+func entriesPage(entries []log.Entry, offset, limit int) ([]log.Entry, int) {
+	total := min(len(entries), MaxLogEntries)
+	if offset < 0 || offset >= total || limit < 1 {
+		return []log.Entry{}, total
+	}
+
+	// Count back from the newest entry even when Fire has just appended
+	// one beyond the window. Bound the count before doing index arithmetic.
+	page := make([]log.Entry, min(limit, total-offset))
+	for i := range page {
+		page[i] = entries[len(entries)-1-offset-i]
+	}
+
+	return page, total
 }
