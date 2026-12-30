@@ -1,11 +1,14 @@
 import { FC, useEffect, useState } from 'react';
-import { Table, Tag, Typography } from 'antd';
+import { Alert, Table, Tag, Typography } from 'antd';
+import { ErrorBoundary, getErrorMessage } from 'react-error-boundary';
 import Linkify from 'react-linkify';
 import type { TableProps } from 'antd';
 import { fetchData } from '../../utils/apis';
 import { format } from 'date-fns';
 import { useTranslation } from 'next-export-i18n';
 import { Localization } from '../../types/localization';
+import { ComponentError } from '../ui/ComponentError/ComponentError';
+import Translation from '../ui/Translation/Translation';
 
 const { Title } = Typography;
 
@@ -40,8 +43,20 @@ export type LogTableProps = {
 
 const LOG_WINDOW_SIZE = 500;
 
+// Go omits trailing zeros from RFC3339Nano fractions. Date.parse only keeps milliseconds.
+function fractionalNanoseconds(time: string) {
+  const fraction = time.match(/\.(\d+)/)?.[1] ?? '';
+  return Number(fraction.padEnd(9, '0'));
+}
+
+function compareLogTimes(a: LogEntry, b: LogEntry) {
+  const milliseconds = Date.parse(a.time) - Date.parse(b.time);
+  return milliseconds || fractionalNanoseconds(a.time) - fractionalNanoseconds(b.time);
+}
+
 function useLogPage(url: string, refreshInterval: number) {
   const [page, setPage] = useState<LogPage & { url: string }>();
+  const [failedUrl, setFailedUrl] = useState<string>();
 
   useEffect(() => {
     let active = true;
@@ -50,8 +65,12 @@ function useLogPage(url: string, refreshInterval: number) {
     const refresh = async () => {
       try {
         const response = await fetchData<LogPage>(url);
-        if (active) setPage({ ...response, url });
+        if (active) {
+          setPage({ ...response, url });
+          setFailedUrl(undefined);
+        }
       } catch (error) {
+        if (active) setFailedUrl(url);
         console.error('Failed to fetch logs', error);
       } finally {
         if (active) timer = setTimeout(refresh, refreshInterval);
@@ -65,10 +84,10 @@ function useLogPage(url: string, refreshInterval: number) {
     };
   }, [url, refreshInterval]);
 
-  return page;
+  return { page, failed: failedUrl === url };
 }
 
-export const LogTable: FC<LogTableProps> = ({ endpoint, initialPageSize, refreshInterval }) => {
+const LogTableContent: FC<LogTableProps> = ({ endpoint, initialPageSize, refreshInterval }) => {
   const { t } = useTranslation();
   const [current, setCurrent] = useState(1);
   const [pageSize, setPageSize] = useState(initialPageSize);
@@ -81,7 +100,7 @@ export const LogTable: FC<LogTableProps> = ({ endpoint, initialPageSize, refresh
   const offset = local ? 0 : (current - 1) * pageSize;
   const limit = local ? LOG_WINDOW_SIZE : pageSize;
   const url = `${endpoint}?offset=${offset}&limit=${limit}`;
-  const page = useLogPage(url, refreshInterval);
+  const { page, failed } = useLogPage(url, refreshInterval);
   const loading = page?.url !== url;
   const entries = loading ? [] : page.results;
   const logs = levels.length ? entries.filter(entry => levels.includes(entry.level)) : entries;
@@ -106,6 +125,21 @@ export const LogTable: FC<LogTableProps> = ({ endpoint, initialPageSize, refresh
     setLevels((filters.level ?? []).map(String));
     setAscending(!Array.isArray(sorter) && sorter.order === 'ascend');
   };
+
+  if (loading && failed) {
+    return (
+      <Alert
+        type="error"
+        showIcon
+        title={
+          <Translation
+            translationKey={Localization.Admin.LogTable.loadError}
+            defaultText="Could not load logs. Retrying automatically."
+          />
+        }
+      />
+    );
+  }
 
   if (!page?.total) return null;
 
@@ -158,9 +192,7 @@ export const LogTable: FC<LogTableProps> = ({ endpoint, initialPageSize, refresh
       <Table
         size="middle"
         loading={loading}
-        dataSource={
-          ascending ? [...logs].sort((a, b) => Date.parse(a.time) - Date.parse(b.time)) : logs
-        }
+        dataSource={ascending ? [...logs].sort(compareLogTimes) : logs}
         columns={columns}
         rowKey={row => row.time}
         pagination={{
@@ -175,3 +207,17 @@ export const LogTable: FC<LogTableProps> = ({ endpoint, initialPageSize, refresh
     </div>
   );
 };
+
+export const LogTable: FC<LogTableProps> = props => (
+  <ErrorBoundary
+    fallbackRender={({ error, resetErrorBoundary }) => (
+      <ComponentError
+        componentName="LogTable"
+        message={getErrorMessage(error)}
+        retryFunction={resetErrorBoundary}
+      />
+    )}
+  >
+    <LogTableContent {...props} />
+  </ErrorBoundary>
+);

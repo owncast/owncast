@@ -46,3 +46,10 @@ export const Warnings: Story = { args: { endpoint: LOGS_WARN } };
 export const Empty: Story = {
   parameters: { msw: { handlers: [pageHandler('*/api/admin/logs', [])] } },
 };
+export const LoadError: Story = {
+  parameters: {
+    msw: {
+      handlers: [http.get('*/api/admin/logs', () => new HttpResponse(null, { status: 503 }))],
+    },
+  },
+};

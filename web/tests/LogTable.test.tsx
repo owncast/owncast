@@ -1,4 +1,4 @@
-import { act, render } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Table } from 'antd';
 import type { TableProps } from 'antd';
 import { LogTable, LogEntry, LogPage } from '../components/admin/LogTable';
@@ -7,7 +7,8 @@ import { fetchData } from '../utils/apis';
 jest.mock('../utils/apis', () => ({ fetchData: jest.fn() }));
 jest.mock('next-export-i18n', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('antd', () => ({
-  Table: jest.fn(() => null),
+  ...jest.requireActual('antd'),
+  Table: jest.fn(),
   Typography: { Title: 'h1' },
 }));
 
@@ -44,6 +45,7 @@ async function mount(endpoint = 'logs', size = 20) {
 beforeEach(() => {
   jest.useFakeTimers();
   jest.clearAllMocks();
+  jest.mocked(Table).mockImplementation(() => null);
   getPage.mockImplementation(async (url: string) => {
     const query = new URL(url, 'http://localhost').searchParams;
     const offset = Number(query.get('offset'));
@@ -55,6 +57,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  jest.restoreAllMocks();
   jest.useRealTimers();
 });
 
@@ -76,6 +79,63 @@ test.each([
   expect(getPage).toHaveBeenLastCalledWith(`${endpoint}?offset=0&limit=10`);
   view.unmount();
   expect(jest.getTimerCount()).toBe(0);
+});
+
+test.each([1, 2])('shows a load error on page %i until polling succeeds', async current => {
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  if (current === 2) {
+    getPage.mockResolvedValueOnce({ total: entries.length, results: entries.slice(0, 20) });
+  }
+  getPage.mockRejectedValueOnce(new Error('offline'));
+  await mount();
+  if (current === 2) await changePage(current);
+
+  expect(screen.getByRole('alert')).toHaveTextContent('Could not load logs.');
+  await act(async () => {
+    await jest.advanceTimersByTimeAsync(5000);
+  });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(table().loading).toBe(false);
+  expect(table().dataSource[0]).toEqual(entries[(current - 1) * 20]);
+});
+
+test('keeps the current page visible when a background refresh fails', async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  await mount();
+  getPage.mockRejectedValueOnce(new Error('offline'));
+  await act(async () => {
+    await jest.advanceTimersByTimeAsync(5000);
+  });
+  expect(getPage).toHaveBeenCalledTimes(2);
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(table().dataSource[0]).toEqual(entries[0]);
+});
+
+test('retries the table after a render error', async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  jest.mocked(Table).mockImplementation(() => {
+    throw new Error('Table render failed');
+  });
+  await mount();
+  jest.mocked(Table).mockImplementation(() => null);
+  expect(screen.getByRole('alert')).toHaveTextContent('Table render failed');
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+  });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(getPage).toHaveBeenCalledTimes(2);
+  expect(table().dataSource[0]).toEqual(entries[0]);
+});
+
+test('sorts timestamps within a millisecond in ascending order', async () => {
+  await mount();
+  const newer = { ...entries[0], time: '2026-07-01T18:30:00.0002Z' };
+  const older = { ...entries[1], time: '2026-07-01T18:30:00.000100001Z' };
+  getPage.mockResolvedValueOnce({ total: 2, results: [newer, older] });
+  await act(async () => {
+    table().onChange({}, {}, { order: 'ascend' }, { action: 'sort', currentDataSource: [] });
+  });
+  expect(table().dataSource).toEqual([older, newer]);
 });
 
 test('filters and sorts across pages, then restores server pagination', async () => {
