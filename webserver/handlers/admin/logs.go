@@ -1,46 +1,38 @@
 package admin
 
 import (
-	"encoding/json"
 	"net/http"
 	"time"
 
 	log "github.com/sirupsen/logrus"
 
 	"github.com/owncast/owncast/logging"
+	webutils "github.com/owncast/owncast/webserver/utils"
 )
 
-// GetLogs will return all logs.
-func GetLogs(w http.ResponseWriter, r *http.Request) {
-	logs := logging.Logger.AllEntries()
-	response := make([]logsResponse, 0)
-
-	for i := 0; i < len(logs); i++ {
-		response = append(response, fromEntry(logs[i]))
-	}
-
-	w.Header().Set("Content-Type", "application/json")
-	if err := json.NewEncoder(w).Encode(response); err != nil {
-		log.Errorln(err)
-	}
+// GetLogs returns a page of all log levels.
+func GetLogs(offset, limit int, w http.ResponseWriter, _ *http.Request) {
+	writeLogs(w, offset, limit, logging.Logger.EntriesPage)
 }
 
-// GetWarnings will return only warning and error logs.
-func GetWarnings(w http.ResponseWriter, r *http.Request) {
-	logs := logging.Logger.WarningEntries()
-	response := make([]logsResponse, 0)
+// GetWarnings returns a page of warnings and more severe entries.
+func GetWarnings(offset, limit int, w http.ResponseWriter, _ *http.Request) {
+	writeLogs(w, offset, limit, logging.Logger.WarningsPage)
+}
 
-	for i := 0; i < len(logs); i++ {
-		logEntry := logs[i]
-		if logEntry != nil {
-			response = append(response, fromEntry(logEntry))
-		}
+func writeLogs(w http.ResponseWriter, offset, limit int, readPage func(int, int) ([]log.Entry, int)) {
+	if offset < 0 || limit < 1 || limit > logging.MaxLogEntries {
+		webutils.WriteSimpleResponse(w, false, "invalid log pagination parameters")
+		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	if err := json.NewEncoder(w).Encode(response); err != nil {
-		log.Errorln(err)
+	entries, total := readPage(offset, limit)
+	results := make([]logsResponse, len(entries))
+	for i := range entries {
+		results[i] = fromEntry(&entries[i])
 	}
+
+	webutils.WriteResponse(w, webutils.PaginatedResponse{Results: results, Total: total})
 }
 
 type logsResponse struct {

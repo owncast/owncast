@@ -1,7 +1,8 @@
-import { FC, useState } from 'react';
+import { FC, useEffect, useState } from 'react';
 import { Table, Tag, Typography } from 'antd';
 import Linkify from 'react-linkify';
-import { SortOrder, TablePaginationConfig } from 'antd/lib/table/interface';
+import type { TableProps } from 'antd';
+import { fetchData } from '../../utils/apis';
 import { format } from 'date-fns';
 import { useTranslation } from 'next-export-i18n';
 import { Localization } from '../../types/localization';
@@ -20,24 +21,95 @@ function renderColumnLevel(text, entry) {
   return <Tag color={color}>{text}</Tag>;
 }
 
-export type LogTableProps = {
-  logs: object[];
-  initialPageSize: number;
+export type LogEntry = {
+  time: string;
+  level: string;
+  message: string;
 };
 
-export const LogTable: FC<LogTableProps> = ({ logs, initialPageSize }) => {
-  const { t } = useTranslation();
-  const [pageSize, setPageSize] = useState(initialPageSize);
+export type LogPage = {
+  total: number;
+  results: LogEntry[];
+};
 
-  const handleTableChange = (pagination: TablePaginationConfig) => {
-    setPageSize(pagination.pageSize);
+export type LogTableProps = {
+  endpoint: string;
+  initialPageSize: number;
+  refreshInterval: number;
+};
+
+const LOG_WINDOW_SIZE = 500;
+
+function useLogPage(url: string, refreshInterval: number) {
+  const [page, setPage] = useState<LogPage & { url: string }>();
+
+  useEffect(() => {
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+
+    const refresh = async () => {
+      try {
+        const response = await fetchData<LogPage>(url);
+        if (active) setPage({ ...response, url });
+      } catch (error) {
+        console.error('Failed to fetch logs', error);
+      } finally {
+        if (active) timer = setTimeout(refresh, refreshInterval);
+      }
+    };
+
+    refresh();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [url, refreshInterval]);
+
+  return page;
+}
+
+export const LogTable: FC<LogTableProps> = ({ endpoint, initialPageSize, refreshInterval }) => {
+  const { t } = useTranslation();
+  const [current, setCurrent] = useState(1);
+  const [pageSize, setPageSize] = useState(initialPageSize);
+  const [levels, setLevels] = useState<string[]>([]);
+  const [ascending, setAscending] = useState(false);
+
+  // The API only pages newest-first. Filtering or reversing that order
+  // needs the whole retained window so matches on other pages are included.
+  const local = levels.length > 0 || ascending;
+  const offset = local ? 0 : (current - 1) * pageSize;
+  const limit = local ? LOG_WINDOW_SIZE : pageSize;
+  const url = `${endpoint}?offset=${offset}&limit=${limit}`;
+  const page = useLogPage(url, refreshInterval);
+  const loading = page?.url !== url;
+  const entries = loading ? [] : page.results;
+  const logs = levels.length ? entries.filter(entry => levels.includes(entry.level)) : entries;
+  const total = local && !loading ? logs.length : (page?.total ?? 0);
+
+  useEffect(() => {
+    if (!loading) {
+      const last = Math.max(1, Math.ceil(total / pageSize));
+      setCurrent(previous => Math.min(previous, last));
+    }
+  }, [loading, total, pageSize]);
+
+  const handleTableChange: TableProps<LogEntry>['onChange'] = (
+    pagination,
+    filters,
+    sorter,
+    extra,
+  ) => {
+    const size = pagination.pageSize ?? pageSize;
+    setPageSize(size);
+    setCurrent(extra.action === 'paginate' && size === pageSize ? (pagination.current ?? 1) : 1);
+    setLevels((filters.level ?? []).map(String));
+    setAscending(!Array.isArray(sorter) && sorter.order === 'ascend');
   };
 
-  if (!logs?.length) {
-    return null;
-  }
+  if (!page?.total) return null;
 
-  const columns = [
+  const columns: TableProps<LogEntry>['columns'] = [
     {
       title: t(Localization.Admin.LogTable.level),
       dataIndex: 'level',
@@ -56,20 +128,20 @@ export const LogTable: FC<LogTableProps> = ({ logs, initialPageSize }) => {
           value: 'error',
         },
       ],
-      onFilter: (level, row) => row.level === level,
+      filteredValue: levels,
       render: renderColumnLevel,
     },
     {
       title: t(Localization.Admin.LogTable.timestamp),
       dataIndex: 'time',
       key: 'time',
-      render: (timestamp: Date) => {
+      render: (timestamp: string) => {
         const dateObject = new Date(timestamp);
         return format(dateObject, 'p P');
       },
-      sorter: (a: any, b: any) => new Date(a.time).getTime() - new Date(b.time).getTime(),
-      sortDirections: ['descend', 'ascend'] as SortOrder[],
-      defaultSortOrder: 'descend' as SortOrder,
+      sorter: true,
+      sortDirections: ['descend', 'ascend', 'descend'],
+      sortOrder: ascending ? 'ascend' : 'descend',
     },
 
     {
@@ -85,11 +157,18 @@ export const LogTable: FC<LogTableProps> = ({ logs, initialPageSize }) => {
       <Title>{t(Localization.Admin.LogTable.logs)}</Title>
       <Table
         size="middle"
-        dataSource={logs}
+        loading={loading}
+        dataSource={
+          ascending ? [...logs].sort((a, b) => Date.parse(a.time) - Date.parse(b.time)) : logs
+        }
         columns={columns}
         rowKey={row => row.time}
         pagination={{
+          current,
+          total,
           pageSize,
+          showSizeChanger: true,
+          pageSizeOptions: [5, 10, 20, 50, 100],
         }}
         onChange={handleTableChange}
       />

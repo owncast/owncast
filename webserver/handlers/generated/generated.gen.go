@@ -497,15 +497,15 @@ type ServerInterface interface {
 
 	// (OPTIONS /admin/hardwarestats)
 	GetHardwareStatsOptions(w http.ResponseWriter, r *http.Request)
-	// GetLogs Get all logs
+	// GetLogs Get a page of logs
 	// (GET /admin/logs)
-	GetLogs(w http.ResponseWriter, r *http.Request)
+	GetLogs(w http.ResponseWriter, r *http.Request, params GetLogsParams)
 
 	// (OPTIONS /admin/logs)
 	GetLogsOptions(w http.ResponseWriter, r *http.Request)
-	// GetWarnings Get warning/error logs
+	// GetWarnings Get a page of warnings and errors
 	// (GET /admin/logs/warnings)
-	GetWarnings(w http.ResponseWriter, r *http.Request)
+	GetWarnings(w http.ResponseWriter, r *http.Request, params GetWarningsParams)
 
 	// (OPTIONS /admin/logs/warnings)
 	GetWarningsOptions(w http.ResponseWriter, r *http.Request)
@@ -1636,9 +1636,9 @@ func (_ Unimplemented) GetHardwareStatsOptions(w http.ResponseWriter, r *http.Re
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
-// GetLogs Get all logs
+// GetLogs Get a page of logs
 // (GET /admin/logs)
-func (_ Unimplemented) GetLogs(w http.ResponseWriter, r *http.Request) {
+func (_ Unimplemented) GetLogs(w http.ResponseWriter, r *http.Request, params GetLogsParams) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -1647,9 +1647,9 @@ func (_ Unimplemented) GetLogsOptions(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
-// GetWarnings Get warning/error logs
+// GetWarnings Get a page of warnings and errors
 // (GET /admin/logs/warnings)
-func (_ Unimplemented) GetWarnings(w http.ResponseWriter, r *http.Request) {
+func (_ Unimplemented) GetWarnings(w http.ResponseWriter, r *http.Request, params GetWarningsParams) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -4313,8 +4313,40 @@ func (siw *ServerInterfaceWrapper) GetHardwareStatsOptions(w http.ResponseWriter
 
 // GetLogs operation middleware
 func (siw *ServerInterfaceWrapper) GetLogs(w http.ResponseWriter, r *http.Request) {
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetLogsParams
+
+	// ------------- Optional query parameter "offset" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "offset", r.URL.Query(), &params.Offset, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "offset"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "offset", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.GetLogs(w, r)
+		siw.Handler.GetLogs(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -4339,8 +4371,40 @@ func (siw *ServerInterfaceWrapper) GetLogsOptions(w http.ResponseWriter, r *http
 
 // GetWarnings operation middleware
 func (siw *ServerInterfaceWrapper) GetWarnings(w http.ResponseWriter, r *http.Request) {
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetWarningsParams
+
+	// ------------- Optional query parameter "offset" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "offset", r.URL.Query(), &params.Offset, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "offset"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "offset", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.GetWarnings(w, r)
+		siw.Handler.GetWarnings(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {

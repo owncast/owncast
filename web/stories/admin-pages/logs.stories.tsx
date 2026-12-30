@@ -2,11 +2,7 @@ import { Meta, StoryObj } from '@storybook/nextjs';
 import { http, HttpResponse } from 'msw';
 import Logs from '../../pages/admin/logs';
 
-// Render smoke for the admin Logs page. The page renders nothing at all
-// without log data (LogTable returns null when empty), so the story feeds a
-// few entries through msw to make the table, level tags and pagination
-// visible.
-const logs = [
+const examples = [
   {
     level: 'info',
     time: '2026-07-01T18:00:00Z',
@@ -24,12 +20,27 @@ const logs = [
   },
 ];
 
+const logs = Array.from({ length: 23 }, (_, index) => ({
+  ...examples[index % examples.length],
+  time: new Date(Date.UTC(2026, 6, 1, 18, 30 - index)).toISOString(),
+}));
+
 const meta = {
   title: 'owncast/Admin/Pages/Logs',
   component: Logs,
   parameters: {
     msw: {
-      handlers: [http.get('*/api/admin/logs', () => HttpResponse.json(logs))],
+      handlers: [
+        http.get('*/api/admin/logs', ({ request }) => {
+          const { searchParams } = new URL(request.url);
+          const offset = Number(searchParams.get('offset'));
+          const limit = Number(searchParams.get('limit') ?? 50);
+          return HttpResponse.json({
+            total: logs.length,
+            results: logs.slice(offset, offset + limit),
+          });
+        }),
+      ],
     },
   },
 } satisfies Meta<typeof Logs>;
