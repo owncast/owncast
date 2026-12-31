@@ -2,6 +2,7 @@ package outbox
 
 import (
 	"context"
+	"encoding/json"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -56,6 +57,20 @@ func TestSendLiveKeepsUnicodeTags(t *testing.T) {
 		t.Fatalf("outbox has %d posts; want 1", len(rows))
 	}
 	value := string(rows[0])
+
+	var note struct {
+		ID string `json:"id"`
+	}
+	if err := json.Unmarshal(rows[0], &note); err != nil {
+		t.Fatalf("decode saved post: %v", err)
+	}
+	saved, err := ds.GetQueries().GetObjectFromOutboxByIRI(context.Background(), note.ID)
+	if err != nil {
+		t.Fatalf("read saved post by IRI: %v", err)
+	}
+	if !saved.LiveNotification.Valid || !saved.LiveNotification.Bool {
+		t.Error("saved post is not flagged as a live notification")
+	}
 
 	for _, want := range []string{"#música", "#ゲーム", "#live_coding", "#hasspace"} {
 		if !strings.Contains(value, want) {
