@@ -1,11 +1,13 @@
 package outbox
 
 import (
+	"context"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/owncast/owncast/config"
+	"github.com/owncast/owncast/db"
 	"github.com/owncast/owncast/persistence/configrepository"
 	"github.com/owncast/owncast/services/activitypub/apmodels"
 	"github.com/owncast/owncast/services/activitypub/persistence"
@@ -46,10 +48,14 @@ func TestSendLiveKeepsUnicodeTags(t *testing.T) {
 		t.Fatalf("SendLive: %v", err)
 	}
 
-	var value string
-	if err := ds.DB.QueryRow("SELECT value FROM ap_outbox WHERE live_notification = 1").Scan(&value); err != nil {
+	rows, err := ds.GetQueries().GetOutboxWithOffset(context.Background(), db.GetOutboxWithOffsetParams{Limit: 10, Offset: 0})
+	if err != nil {
 		t.Fatalf("read saved post: %v", err)
 	}
+	if len(rows) != 1 {
+		t.Fatalf("outbox has %d posts; want 1", len(rows))
+	}
+	value := string(rows[0])
 
 	for _, want := range []string{"#música", "#ゲーム", "#live_coding", "#hasspace"} {
 		if !strings.Contains(value, want) {
