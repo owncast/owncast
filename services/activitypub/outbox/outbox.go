@@ -85,11 +85,14 @@ func (s *Service) SendLive() error {
 	}
 
 	tagStrings := []string{}
-	reg := regexp.MustCompile("[^a-zA-Z0-9]+")
+	reg := regexp.MustCompile(`[^\p{L}\p{M}\p{N}_]+`)
 
 	tagProp := streams.NewActivityStreamsTagProperty()
 	for _, tagString := range s.configRepository.GetServerMetadataTags() {
 		tagWithoutSpecialCharacters := reg.ReplaceAllString(tagString, "")
+		if tagWithoutSpecialCharacters == "" {
+			continue
+		}
 		hashtag := apmodels.MakeHashtag(tagWithoutSpecialCharacters)
 		tagProp.AppendTootHashtag(hashtag)
 		tagString := getHashtagLinkHTMLFromTagString(tagWithoutSpecialCharacters)

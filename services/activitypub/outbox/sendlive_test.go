@@ -1,0 +1,64 @@
+package outbox
+
+import (
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/owncast/owncast/config"
+	"github.com/owncast/owncast/persistence/configrepository"
+	"github.com/owncast/owncast/services/activitypub/apmodels"
+	"github.com/owncast/owncast/services/activitypub/persistence"
+	"github.com/owncast/owncast/services/activitypub/persistence/followersrepository"
+	"github.com/owncast/owncast/services/activitypub/workerpool"
+	"github.com/owncast/owncast/services/datastore"
+)
+
+func TestSendLiveKeepsUnicodeTags(t *testing.T) {
+	directory := t.TempDir()
+	ds, err := datastore.SetupPersistence(filepath.Join(directory, "owncast.db"), directory)
+	if err != nil {
+		t.Fatalf("set up persistence: %v", err)
+	}
+	t.Cleanup(func() { _ = ds.DB.Close() })
+
+	configRepo := configrepository.New(ds)
+	if err := configRepo.SetServerURL("https://example.com"); err != nil {
+		t.Fatal(err)
+	}
+	if err := configRepo.SetFederationGoLiveMessage("I've gone live!"); err != nil {
+		t.Fatal(err)
+	}
+	if err := configRepo.SetServerMetadataTags([]string{"música", "ゲーム", "live_coding", "has space!", "!!!"}); err != nil {
+		t.Fatal(err)
+	}
+
+	svc := New(Deps{
+		Persistence:      persistence.New(ds, nil),
+		Workerpool:       workerpool.New(workerpool.Deps{WorkerPoolSize: 1, Datastore: ds}),
+		Followers:        followersrepository.New(ds),
+		ConfigRepository: configRepo,
+		Builder:          apmodels.New(apmodels.Deps{ConfigRepository: configRepo}),
+		Config:           &config.Config{TempDir: directory},
+	})
+
+	if err := svc.SendLive(); err != nil {
+		t.Fatalf("SendLive: %v", err)
+	}
+
+	var value string
+	if err := ds.DB.QueryRow("SELECT value FROM ap_outbox WHERE live_notification = 1").Scan(&value); err != nil {
+		t.Fatalf("read saved post: %v", err)
+	}
+
+	for _, want := range []string{"#música", "#ゲーム", "#live_coding", "#hasspace"} {
+		if !strings.Contains(value, want) {
+			t.Errorf("saved post missing %q: %s", want, value)
+		}
+	}
+	for _, bad := range []string{"#msica", "#livecoding", "tags/\""} {
+		if strings.Contains(value, bad) {
+			t.Errorf("saved post contains %q: %s", bad, value)
+		}
+	}
+}
