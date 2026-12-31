@@ -59,7 +59,8 @@ func TestSendLiveKeepsUnicodeTags(t *testing.T) {
 	value := string(rows[0])
 
 	var note struct {
-		ID string `json:"id"`
+		ID      string `json:"id"`
+		Content string `json:"content"`
 	}
 	if err := json.Unmarshal(rows[0], &note); err != nil {
 		t.Fatalf("decode saved post: %v", err)
@@ -76,6 +77,9 @@ func TestSendLiveKeepsUnicodeTags(t *testing.T) {
 		if !strings.Contains(value, want) {
 			t.Errorf("saved post missing %q: %s", want, value)
 		}
+	}
+	if strings.Contains(note.Content, `tags/"`) {
+		t.Errorf("post content links an empty hashtag: %s", note.Content)
 	}
 	for _, bad := range []string{"#msica", "#livecoding", "tags/\""} {
 		if strings.Contains(value, bad) {
